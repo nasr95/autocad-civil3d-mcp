@@ -260,16 +260,6 @@ claude plugin install autocad-civil3d-mcp@autocad-civil3d
 | البحث عن الأدوات بالعربية | لا | لا | لا | نعم |
 | خادم واحد وإضافة واحدة | خادم فقط | نعم | نعم | نعم |
 
-## شكر وتقدير
-
-قال رسول الله صلى الله عليه وسلم: «لا يشكرُ اللهَ من لا يشكرُ الناسَ»
-
-والفضل بعد الله لأصحاب المشاريع التي بنينا عليها الأداة:
-
-- [AutoCAD MCP Pro](https://github.com/U-C4N/Autocad-MCP)، برخصة MIT.
-- [Civil 3D MCP](https://github.com/ctrlxbruce/Autocad-Civil3D-MCP)، برخصة MIT.
-- [Nodal.AcadMcp](https://github.com/ed-fos/autocad-mcp)، برخصة Apache 2.0.
-
 ## التواصل
 
 - الاسم: محمد محمود نصرالله
