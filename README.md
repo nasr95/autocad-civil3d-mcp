@@ -69,9 +69,9 @@ Merged and developed by the servant of Allah **Mohamed Mahmoud Nasrallah** ([nas
 - نظام Windows 10 أو أحدث.
 - برنامج [uv](https://docs.astral.sh/uv/) وبرنامج [Git](https://git-scm.com/).
 
-## التركيب السريع: اطلب من المساعد أن يركبها لك
+## التركيب السريع: اطلب من Claude أو Codex أو أي مساعد (Agent) بهذا الـ Prompt
 
-للتسهيل وسرعة التركيب، استخدم هذه الطريقة المباشرة. انسخ الرسالة التالية كما هي، والصقها في Claude Code أو أي مساعد يستطيع تشغيل الأوامر على جهازك:
+للتسهيل وسرعة الإضافة، استخدم هذه الطريقة المباشرة. انسخ الرسالة التالية كما هي، والصقها في Claude Code أو Codex أو أي مساعد يستطيع تشغيل الأوامر على جهازك:
 
 ```text
 ثبّت لي أداة AutoCAD & Civil 3D MCP من https://github.com/nasr95/autocad-civil3d-mcp على هذا الجهاز.
@@ -83,6 +83,8 @@ Merged and developed by the servant of Allah **Mohamed Mahmoud Nasrallah** ([nas
    - في Claude Code شغّل:
      claude plugin marketplace add nasr95/autocad-civil3d-mcp
      claude plugin install autocad-civil3d-mcp@autocad-civil3d
+   - في Codex شغّل:
+     codex mcp add autocad-civil3d --env DISCOVERY_MODE=search -- uvx --from "autocad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/autocad-civil3d-mcp@v0.0.0" autocad-mcp
    - في أي برنامج آخر: أضف مقطع JSON الموجود في ملف README إلى إعدادات MCP، واحتفظ بالإعدادات الموجودة كما هي.
 4. إذا وجدت Civil 3D 2026 أو 2027 فقط: نزّل civil3d-plugin-0.0.0.zip من صفحة Releases في المشروع،
    وقارن بصمة SHA256 بالمكتوبة هناك، وفك الضغط، واطلب مني إغلاق Civil 3D، ثم شغّل install.ps1.
@@ -206,9 +208,21 @@ claude plugin install autocad-civil3d-mcp@autocad-civil3d
 - «راجع تعارض شبكة الصرف مع شبكة المياه» (س).
 - «تأكد من دوران سيارة الإطفاء في هذا التقاطع» (س).
 
-## الأمان
+## مهارات جاهزة للمخططات والتسوية
 
-إتقان العمل أمانة، وحفظ ملفات الناس كذلك، ولهذا:
+المهارة دليل عمل يقرؤه المساعد قبل أن يبدأ، فيعرف ترتيب الخطوات وما يسأل عنه وما يراجعه. وقد كتبتها من خبرة العمل في التقسيم والتسوية:
+
+| المهارة | ماذا تغطي |
+|---|---|
+| `land-subdivision` | تقسيم الأرض: المدخلات، الشوارع والبلوكات، القطع، الارتدادات، المراجعة والجداول |
+| `site-grading` | التسوية: فكرة الصرف أولًا، مناسيب الشوارع والقطع، الساحات والسلالم والرامبات والحوائط، تصريف المطر، الحفر والردم |
+| `site-plan-review` | مراجعة مخطط قائم دون تعديله، مع جدول حدود الميول ومصدر كل رقم |
+
+مثال: «استخدم مهارة site-grading وابدأ معي تسوية هذا الموقع».
+
+الأرقام في المهارات للاسترشاد، والمرجع هو كود المشروع واشتراطات الجهة المختصة. وخطوات المهارات **لم تُجرب كاملة** داخل Civil 3D بعد.
+
+## الأمانة وأمان الاستخدام
 
 - يسألك Civil 3D مرة واحدة قبل أول تعديل على كل رسم، ويمكن سحب الإذن بالأمر `MCPREVOKE`.
 - إذا انتقلت إلى رسم آخر أثناء العمل توقفت أدوات الإضافة عن التعديل حتى تؤكد الرسم المقصود.
@@ -220,7 +234,7 @@ claude plugin install autocad-civil3d-mcp@autocad-civil3d
 
 | ما تم | النتيجة |
 |---|---|
-| اختبارات الخادم الآلية | نجح 8033 اختبارًا من 8035، والاثنان الباقيان يفشلان أيضًا في المشروع الأصلي على جهاز الاختبار بسبب إصدارات المكتبات |
+| اختبارات الخادم الآلية | نجح 8047 اختبارًا من 8049، والاثنان الباقيان يفشلان أيضًا في المشروع الأصلي على جهاز الاختبار بسبب إصدارات المكتبات |
 | بناء الإضافة لإصداري 2026 و2027 | تم |
 | اختبارات أكواد الإضافة | نجحت كلها، وعددها 62 |
 | التشغيل داخل Civil 3D 2027 | نجح تشغيل 47 أداة على رسم فارغ: أسطح ومحور وقطاع وتقسيم أرض ومجسم وفراغ وبلاطة وتراجع |
@@ -248,7 +262,9 @@ claude plugin install autocad-civil3d-mcp@autocad-civil3d
 
 ## شكر وتقدير
 
-قال رسول الله صلى الله عليه وسلم: «لا يشكرُ اللهَ من لا يشكرُ الناسَ» رواه أبو داود والترمذي. والفضل بعد الله لأصحاب المشاريع التي بنينا عليها:
+قال رسول الله صلى الله عليه وسلم: «لا يشكرُ اللهَ من لا يشكرُ الناسَ»
+
+والفضل بعد الله لأصحاب المشاريع التي بنينا عليها الأداة:
 
 - [AutoCAD MCP Pro](https://github.com/U-C4N/Autocad-MCP)، برخصة MIT.
 - [Civil 3D MCP](https://github.com/ctrlxbruce/Autocad-Civil3D-MCP)، برخصة MIT.
@@ -300,9 +316,9 @@ The assistant does not read every tool. It searches for the right one in Arabic 
 - Windows 10 or later.
 - [uv](https://docs.astral.sh/uv/) and [Git](https://git-scm.com/).
 
-## Quick installation: let your assistant do it
+## Quick installation: give this prompt to Claude, Codex or any agent
 
-This is the direct and fastest way. Copy this message as it is and paste it into Claude Code, or any assistant that can run commands on your computer:
+This is the direct and fastest way. Copy this message as it is and paste it into Claude Code, Codex, or any assistant that can run commands on your computer:
 
 ```text
 Install the AutoCAD & Civil 3D MCP tool from https://github.com/nasr95/autocad-civil3d-mcp on this computer.
@@ -314,6 +330,8 @@ Ask me before you download any file or run any installer, and do not close any o
    - In Claude Code, run:
      claude plugin marketplace add nasr95/autocad-civil3d-mcp
      claude plugin install autocad-civil3d-mcp@autocad-civil3d
+   - In Codex, run:
+     codex mcp add autocad-civil3d --env DISCOVERY_MODE=search -- uvx --from "autocad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/autocad-civil3d-mcp@v0.0.0" autocad-mcp
    - In any other client, add the JSON block from the README to its MCP settings and keep the existing settings.
 4. Only if Civil 3D 2026 or 2027 is installed: download civil3d-plugin-0.0.0.zip from the project's Releases page,
    compare its SHA256 with the one written there, unzip it, ask me to close Civil 3D, then run install.ps1.
@@ -383,6 +401,20 @@ Give clear numbers, and name the layer or object when you can. Requests marked (
 - "Create the road alignment from these points with a 30 m radius and draw its profile." (C)
 - "Check that a fire truck can turn at this junction." (C)
 
+## Ready skills for site plans and grading
+
+A skill is a working guide the assistant reads before it starts, so it knows the order of the steps, what to ask and what to check. They come from working experience in subdivision and grading:
+
+| Skill | What it covers |
+|---|---|
+| `land-subdivision` | Inputs, streets and blocks, plots, setbacks, checks and tables |
+| `site-grading` | Drainage concept first, street and plot levels, plazas, stairs, ramps and walls, storm water, cut and fill |
+| `site-plan-review` | Reviewing an existing plan without changing it, with a table of slope limits and the source of each number |
+
+Example: "Use the site-grading skill and start grading this site with me."
+
+The numbers in the skills are guidance. The project's code and the authority's requirements come first. The full steps of the skills **have not been run** inside Civil 3D yet.
+
 ## Safety
 
 - Civil 3D asks you once before the first change to each drawing. `MCPREVOKE` takes the permission back.
@@ -395,7 +427,7 @@ Give clear numbers, and name the layer or object when you can. Requests marked (
 
 | Item | Result |
 |---|---|
-| Automated server tests | 8033 of 8035 passed. The other two also fail in the original project on the test computer, because of library versions |
+| Automated server tests | 8047 of 8049 passed. The other two also fail in the original project on the test computer, because of library versions |
 | Plugin build for 2026 and 2027 | Done |
 | Plugin code tests | All 62 passed |
 | Running inside Civil 3D 2027 | 47 tools worked on an empty drawing: surface, alignment, profile, land subdivision, solid, space, slab and undo |
@@ -413,9 +445,10 @@ If you meet an error, please report it on the [issues page](https://github.com/n
 ## More documentation
 
 - [Core AutoCAD tools and all settings](docs/autocad-core.md)
-- [Civil 3D tools, from the original project](docs/civil3d/README-1.5.0.md)
-- [Block and drafting lessons, from the Nodal project](docs/nodal/block-authoring-lessons.md)
-- [Changes](CHANGELOG.md)
+- [Civil 3D tools, from the original project](docs/upstream/civil3d-mcp/README-1.5.0.md)
+- [Block and drafting lessons, from the Nodal project](docs/upstream/nodal-acadmcp/block-authoring-lessons.md)
+- [Changes in this tool](CHANGELOG.md)
+- [Archive: history of the original projects](docs/upstream/README.md)
 
 ## Credits and licence
 

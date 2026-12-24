@@ -4,7 +4,7 @@
 the same ``begin`` / ``finish`` / ``get`` / ``recent`` API - ``AuditMiddleware``
 and the ``cad_batch`` step loop do not change - writing every record through to
 ``<STATE_DIR>/journal.sqlite3`` (stdlib sqlite3). Measured in spike S2
-(``docs/analysis/spikes-1.8.0.json``) and applied here:
+(``docs/upstream/autocad-mcp-pro/analysis/spikes-1.8.0.json``) and applied here:
 
 * WAL, ``synchronous=NORMAL``: a process kill loses no committed row; only an
   OS crash or a power loss can lose the last ones (``JOURNAL_SYNC=full`` covers

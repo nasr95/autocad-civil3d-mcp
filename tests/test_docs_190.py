@@ -36,7 +36,7 @@ def claude_md() -> str:
 
 @pytest.fixture(scope="module")
 def unreleased() -> str:
-    text = _read("CHANGELOG.md")
+    text = _read("docs/upstream/autocad-mcp-pro/CHANGELOG.md")
     start = text.index("## [1.9.0]")
     end = text.index("\n## [", start + 1)
     return text[start:end]

@@ -1,5 +1,8 @@
 # Benchmarks
 
+> Inherited from [AutoCAD MCP Pro](https://github.com/U-C4N/Autocad-MCP). The results and version numbers below belong
+> to that project and do not measure this merged tool. The files stay here because the tests use them.
+
 ![Public AutoCAD MCP capability leaderboard](../docs/assets/autocad-mcp-benchmark.svg)
 
 ## Two evidence layers
@@ -484,7 +487,7 @@ is 2.90× and `entity_delete_many` 3.78× faster than v1.7.0's 200 single calls
 not stable on this seat (that earlier run's ratio was 1.19×; it was not kept
 because it named its v1.7.0 side "1.8.0", the bug `cc82532` fixes). v1.7.0
 overran `COM_CALL_TIMEOUT` once at 10,000 lines and failed 30 of its 50
-fillets there. ADR 0001 (`docs/adr/0001-native-worker.md`) names a recorded
+fillets there. ADR 0001 (`docs/upstream/autocad-mcp-pro/adr/0001-native-worker.md`) names a recorded
 live `perf_com.json` as what would trigger its one-day worker spike.
 
 ## Token and call budgets (1.8.0)
@@ -806,7 +809,7 @@ not a cherry-picked list of failures; the baseline genuinely does basic CAD work
 ### Caveats / honesty notes
 
 - The baseline is `origin/main` (the public v1.0.0). All four audited fix sprints
-  land between it and v1.1.0 — see `docs/analysis/`.
+  land between it and v1.1.0 — see `docs/upstream/autocad-mcp-pro/analysis/`.
 - `screenshot_png` on the baseline is host-dependent: it is recorded as a miss
   here because the default matplotlib backend is a GUI backend and the render runs
   off the main thread. On a host where matplotlib defaults to `Agg`, the baseline

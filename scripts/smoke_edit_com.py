@@ -20,7 +20,7 @@ arc-exact one; both labels moved without changing handle; the dimension and the
 table carry the tag written in their create call; every mechanical dimension
 is tagged. The report's ``s4`` block records which way AutoCAD answered the
 ``Coordinates`` write with a different vertex count - the measurement spike S4
-left pending - so ``docs/analysis/spikes-1.8.0.json`` can be filled from it.
+left pending - so ``docs/upstream/autocad-mcp-pro/analysis/spikes-1.8.0.json`` can be filled from it.
 
 Exit codes are the harness's: 0 every check passed, 1 one failed or raised,
 2 no running AutoCAD to attach to or the active document changed under it.
@@ -172,7 +172,7 @@ async def body(h: LiveHarness) -> dict:
         "perimeter": float(measured.get("perimeter") or 0.0),
         "perimeter_hand": _perimeter(SIX, SIX_BULGES),
     }
-    # The S4 answer, in the shape docs/analysis/spikes-1.8.0.json records.
+    # The S4 answer, in the shape docs/upstream/autocad-mcp-pro/analysis/spikes-1.8.0.json records.
     report["s4"] = {
         "question": "AcadLWPolyline.Coordinates with a different vertex count",
         "answer": "replaced" if replaced else "in_place",

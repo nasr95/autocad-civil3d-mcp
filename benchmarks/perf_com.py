@@ -5,7 +5,7 @@ own (370 s against 183 s). The code had mechanical causes - a viewport Regen
 per created entity, an O(N) read around every corner op, and "bulk" tools
 that were N STA jobs - and 1.8-23 removes them. This script measures the
 result; it is run by hand before a release (not in CI) and its numbers are
-the decision input of docs/adr/0001-native-worker.md.
+the decision input of docs/upstream/autocad-mcp-pro/adr/0001-native-worker.md.
 
 **Targets, fixed before any measurement** (``TARGETS``, also written into the
 JSON so a result cannot be judged against targets chosen after it):

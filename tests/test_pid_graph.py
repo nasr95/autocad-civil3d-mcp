@@ -1048,7 +1048,10 @@ async def test_every_key_the_graph_returns_is_documented(backend):
     # the docstring as written - since the W3 Details: split (1.8.0) the listing
     # carries its leading paragraphs and describe_tool the full text read here
     doc = full_description(await server.mcp.get_tool("pid_graph"))
-    spec = Path(__file__).parents[1] / "docs/superpowers/specs/2026-09-15-v1.6-pid-design.md"
+    spec = (
+        Path(__file__).parents[1]
+        / "docs/upstream/autocad-mcp-pro/specs/2026-09-15-v1.6-pid-design.md"
+    )
     model = spec.read_text(encoding="utf-8").split("### 9.1 Model", 1)[1].split("### 9.2", 1)[0]
     for record, names in keys.items():
         for name in sorted(names):

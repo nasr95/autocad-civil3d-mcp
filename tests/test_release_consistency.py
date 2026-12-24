@@ -419,11 +419,23 @@ def test_built_distributions_are_checked_before_they_leave(name: str, job: str) 
     assert runs.index("python -m build") < runs.index("scripts/check_dist_contents.py")
 
 
-def _changelog_section(version: str) -> str:
-    changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+#: AutoCAD MCP Pro's own history, up to 1.9.0.
+UPSTREAM_CHANGELOG = "docs/upstream/autocad-mcp-pro/CHANGELOG.md"
+
+
+def _changelog_section(version: str, path: str = "CHANGELOG.md") -> str:
+    changelog = (ROOT / path).read_text(encoding="utf-8")
     start = changelog.index(f"## [{version}]")
     end = changelog.find("\n## [", start + 1)
     return changelog[start : end if end != -1 else len(changelog)]
+
+
+def test_the_changelog_holds_only_this_projects_releases() -> None:
+    """The original projects' history lives in docs/upstream, so nobody reads 1.9.0 as ours."""
+    changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    releases = re.findall(r"^## \[(\d+)\.", changelog, re.M)
+    assert releases and set(releases) == {"0"}
+    assert "## [1.9.0]" in (ROOT / UPSTREAM_CHANGELOG).read_text(encoding="utf-8")
 
 
 def test_the_top_release_says_what_it_does_not_ship() -> None:
@@ -450,7 +462,7 @@ def test_the_chord_walk_shortfall_quoted_for_a_semicircular_jump_is_the_tested_o
     flat = re.sub(r"\s*\n\s*#?\s*", " ", graph)
     assert f"{quoted} short on a semicircular jump" in flat
     assert "12.5% short" not in flat and "12.5 % short" not in flat
-    section = re.sub(r"\s*\n\s*", " ", _changelog_section("1.6.0"))
+    section = re.sub(r"\s*\n\s*", " ", _changelog_section("1.6.0", UPSTREAM_CHANGELOG))
     assert f"({quoted} short on a semicircular jump)" in section
     assert "(12.5 % short" not in section
 
@@ -466,7 +478,7 @@ def test_the_changelog_credits_layer_set_intent_mismatch_to_preflight_only() -> 
     warnings = pid_plan_warnings("P&ID for the feed section", "mech")
     assert warnings and not any("LAYER_SET_INTENT_MISMATCH" in w for w in warnings)
 
-    changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    changelog = (ROOT / UPSTREAM_CHANGELOG).read_text(encoding="utf-8")
     bullets = [
         re.sub(r"\s*\n\s*", " ", bullet)
         for bullet in re.split(r"\n(?=- |\n)", changelog)

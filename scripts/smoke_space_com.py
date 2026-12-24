@@ -22,7 +22,7 @@ closed with ``Close(False)`` on every path. Through the real ``ComBackend``:
    WCS pick point (``*x,y``) cuts the same side it cuts in WCS.
 5. **Undo, verified.** ``drawing_undo`` after a create answers ``verified:
    true`` with the entity total down by one; ``drawing_redo`` brings it back.
-6. **S5** (docs/analysis/spikes-1.8.0.json): which of the three candidate
+6. **S5** (docs/upstream/autocad-mcp-pro/analysis/spikes-1.8.0.json): which of the three candidate
    mechanisms of the rival's paper-space circle the 1.7.0 rule
    (``ActiveLayout.Block``) would have reproduced on this seat - recorded in
    the report's ``s5`` block, not a pass/fail check.
@@ -247,7 +247,7 @@ async def _undo(h: LiveHarness) -> dict:
 
 
 def assess(h: LiveHarness, report: dict) -> None:
-    """S5 is evidence for docs/analysis/spikes-1.8.0.json, not a check."""
+    """S5 is evidence for docs/upstream/autocad-mcp-pro/analysis/spikes-1.8.0.json, not a check."""
     first = report.get("layout1_active") or {}
     saved = report.get("saved_on_layout1") or {}
     raw = report.get("raw_command") or {}

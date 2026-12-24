@@ -1,7 +1,7 @@
 """The 1.7.0 backlog triage stays a contract the later tasks can read.
 
-``docs/analysis/backlog-1.7.0-triage.json`` (v1.7.0 Task 0) classifies every
-row of ``docs/analysis/track-a-review-backlog.md`` that was deferred to 1.7 —
+``docs/upstream/autocad-mcp-pro/analysis/backlog-1.7.0-triage.json`` (v1.7.0 Task 0) classifies every
+row of ``docs/upstream/autocad-mcp-pro/analysis/track-a-review-backlog.md`` that was deferred to 1.7 —
 plus the two rows deferred to Track E's docs task — and names the task that
 owns each one that still reproduces. Every later 1.7.0 task fixes the rows it
 owns, so a row missing from the JSON, an owner nobody can read, or a markdown
@@ -15,8 +15,8 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-BACKLOG = ROOT / "docs" / "analysis" / "track-a-review-backlog.md"
-TRIAGE = ROOT / "docs" / "analysis" / "backlog-1.7.0-triage.json"
+BACKLOG = ROOT / "docs/upstream/autocad-mcp-pro/analysis" / "track-a-review-backlog.md"
+TRIAGE = ROOT / "docs/upstream/autocad-mcp-pro/analysis" / "backlog-1.7.0-triage.json"
 
 DISPOSITIONS = {"still_reproduces", "fixed", "accepted", "superseded"}
 OWNER_RE = re.compile(r"^(task-(?:[0-9]|1[0-9]|2[0-3])|1\.7\.1|1\.8\.0|none)$")
@@ -56,7 +56,7 @@ def test_the_backlog_still_holds_the_72_deferred_rows_and_the_two_track_e_rows()
 def test_every_deferred_row_is_triaged_exactly_once_and_copied_faithfully():
     data = _triage()
     assert data["schema_version"] == 1
-    assert data["source"] == "docs/analysis/track-a-review-backlog.md"
+    assert data["source"] == "docs/upstream/autocad-mcp-pro/analysis/track-a-review-backlog.md"
     ids = [row["id"] for row in data["rows"]]
     assert len(ids) == len(set(ids)), "a row is triaged twice"
     backlog = _deferred_rows()
