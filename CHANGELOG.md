@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- A surface, profile, alignment or point made by a `civil_*` tool now shows at once. Civil 3D did not
+  repaint its view after a change made over COM, so the result stayed hidden until the next command.
+
 ## [0.0.0] - 2026-12-24
 
 Alpha 0.0, the first release of autocad-civil3d-mcp. One server and one plugin

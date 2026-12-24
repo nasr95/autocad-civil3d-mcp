@@ -662,7 +662,7 @@ def as_tool(spec: ComTool, backend_of: Callable[[Context], Any]) -> Tool:
 
 def on_com_thread(function: Callable[..., dict], *, undo_step: bool, **arguments) -> dict:
     """Run one tool on the bound document, a change as one undo step. Called by ``ComBackend._run``."""
-    from backends.com_backend import _acad_app, _acad_doc
+    from backends.com_backend import _acad_app, _acad_doc, _regen
 
     doc = _acad_doc()  # the guard: refuses when the user changed drawings
     civil = Civil(_acad_app(), doc)
@@ -673,3 +673,4 @@ def on_com_thread(function: Callable[..., dict], *, undo_step: bool, **arguments
         return function(civil, **arguments)
     finally:
         doc.EndUndoMark()
+        _regen()  # Civil 3D does not repaint after a change made over COM

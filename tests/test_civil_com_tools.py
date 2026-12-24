@@ -181,13 +181,14 @@ def test_another_active_drawing_is_refused():
         ct.Civil(app, NS(FullName="", Name="A.dwg"))
 
 
-def test_a_change_is_one_undo_step_and_a_read_is_none(monkeypatch):
+def test_a_change_is_one_undo_step_and_one_repaint_and_a_read_is_none(monkeypatch):
     from backends import com_backend
 
     marks = []
     doc = NS(StartUndoMark=lambda: marks.append("start"), EndUndoMark=lambda: marks.append("end"))
     monkeypatch.setattr(com_backend, "_acad_doc", lambda: doc)
     monkeypatch.setattr(com_backend, "_acad_app", lambda: None)
+    monkeypatch.setattr(com_backend, "_regen", lambda: marks.append("repaint"))
     monkeypatch.setattr(ct, "Civil", lambda app, d: "civil")
     ct.on_com_thread(lambda c: {}, undo_step=False)
     assert marks == []
@@ -197,7 +198,7 @@ def test_a_change_is_one_undo_step_and_a_read_is_none(monkeypatch):
 
     with pytest.raises(ValueError):
         ct.on_com_thread(fail, undo_step=True)
-    assert marks == ["start", "end"]
+    assert marks == ["start", "end", "repaint"]
 
 
 def _served(backend):
