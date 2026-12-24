@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Autoloader: Civil 3D loads the plugin on every start from
+     %APPDATA%\Autodesk\ApplicationPlugins\Civil3DMcp.bundle (scripts/plugin-build/install.ps1 copies it there).
+     One DLL per release: each is compiled against that release's own assemblies. -->
+<ApplicationPackage SchemaVersion="1.0" AutodeskProduct="AutoCAD" ProductType="Application"
+                    Name="Civil3DMcp" Description="Lets an MCP client work in AutoCAD, Civil 3D and AutoCAD Architecture"
+                    AppVersion="0.0.0" Author="autocad-civil3d-mcp"
+                    ProductCode="{0C1E5A0E-6B0B-4B57-9E0D-7C3D5B7A2F20}"
+                    UpgradeCode="{518F88FD-12EE-4329-908B-7837ED83D9E0}">
+  <CompanyDetails Name="autocad-civil3d-mcp" Url="https://github.com/nasr95/autocad-civil3d-mcp" />
+  <Components>
+    <RuntimeRequirements OS="Win64" Platform="Civil3D" SeriesMin="R25.1" SeriesMax="R25.1" />
+    <ComponentEntry AppName="Civil3DMcp" ModuleName="./Contents/2026/Civil3DMcp.dll"
+                    LoadOnAutoCADStartup="True" LoadOnCommandInvocation="False" />
+  </Components>
+  <Components>
+    <RuntimeRequirements OS="Win64" Platform="Civil3D" SeriesMin="R26.0" SeriesMax="R26.0" />
+    <ComponentEntry AppName="Civil3DMcp" ModuleName="./Contents/2027/Civil3DMcp.dll"
+                    LoadOnAutoCADStartup="True" LoadOnCommandInvocation="False" />
+  </Components>
+</ApplicationPackage>

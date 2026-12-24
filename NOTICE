@@ -1,0 +1,21 @@
+autocad-civil3d-mcp
+Merged and maintained by Nasrallah (https://github.com/nasr95).
+
+This project merges three open-source projects. Their licences are in third_party/licenses/ and LICENSE.
+
+1. AutoCAD MCP Pro 1.9.0 (https://github.com/U-C4N/Autocad-MCP), MIT, Copyright (c) 2026 Umutcan Edizsalan.
+   The MCP server, its two engines and everything outside the folders named below.
+
+2. Civil 3D MCP 1.5.0 (https://github.com/ctrlxbruce/Autocad-Civil3D-MCP), MIT.
+   civil3d/ (except nodal_tools.json), civil3d-plugin/ (except Nodal/), civil3d-plugin.Tests/, tests/civil3d/.
+   With site-work tools (levels, setting out, materials, subdivision) added in 1.5.0.
+
+3. Nodal.AcadMcp 0.3.3 (https://github.com/ed-fos/autocad-mcp), Apache License 2.0.
+   civil3d-plugin/Nodal/ and the tool descriptions in civil3d/nodal_tools.json.
+   Modified by this project: the add-in entry point, HTTP bridge, ribbon, status window and command-line bridge were
+   removed; NodalHost.cs and GlobalUsings.cs were added so the tools run behind the Civil 3D MCP listener with its
+   token, drawing lock, edit permission and audit log; run_csharp, run_lisp and send_command are off by default.
+   Its original NOTICE is third_party/licenses/Nodal.AcadMcp-NOTICE.txt.
+
+Changes made in this project are under the licence of the part they change.
+AutoCAD, Civil 3D and AutoCAD Architecture are trademarks of Autodesk, Inc. This project is not affiliated with Autodesk.

@@ -1,0 +1,132 @@
+TOOLS = {
+    "assembly.create": (
+        "Create an (empty) assembly baseline marker. Add subassemblies with assembly_add_subassembly.",
+        {
+            "name": ("string", "", True),
+            "position": ("point", "", True),
+            "type": (
+                "string",
+                "UndividedCrownedRoad (default) | UndividedPlanarRoad | DividedCrownedRoad | DividedPlanarRoad | Railway | Other",
+            ),
+        },
+    ),
+    "corridor.create": (
+        "Create a corridor from alignment + profile + assembly and build it.",
+        {
+            "name": ("string", ""),
+            "alignment": ("string", "", True),
+            "profile": ("string", "", True),
+            "assembly": ("string", "", True),
+            "start_station": ("number", ""),
+            "end_station": ("number", ""),
+            "frequency": ("number", "Assembly frequency along tangents/curves"),
+            "style": ("string", ""),
+            "baseline_name": ("string", ""),
+            "region_name": ("string", ""),
+        },
+    ),
+    "corridor.rebuild": ("Rebuild a corridor.", {"corridor": ("string", "", True)}),
+    "corridor.add_surface": (
+        "Corridor surface from link codes (Top, Datum, Pave ...).",
+        {
+            "corridor": ("string", "", True),
+            "name": ("string", ""),
+            "link_codes": ("strings", "", True),
+            "feature_line_codes": ("strings", ""),
+            "style": ("string", "Surface style"),
+        },
+    ),
+    "sections.sample_lines": (
+        "Create sample lines (stations list or interval) with swath widths and choose surfaces/corridors to sample.",
+        {
+            "alignment": ("string", "", True),
+            "group_name": ("string", ""),
+            "stations": ("numbers", ""),
+            "interval": ("number", "Default 20"),
+            "start_station": ("number", ""),
+            "end_station": ("number", ""),
+            "left": ("number", "Left swath"),
+            "right": ("number", "Right swath"),
+            "sample": ("strings", "Surface/corridor names to sample"),
+        },
+    ),
+    "sections.create_views": (
+        "Create cross-section views for all sample lines in a grid.",
+        {
+            "group": ("string", "Sample line group", True),
+            "position": ("point", "Top-left of grid", True),
+            "spacing_x": ("number", ""),
+            "spacing_y": ("number", ""),
+            "columns": ("integer", ""),
+        },
+    ),
+    "sections.sample_line_info": (
+        "Section data (offset/elevation points) at a sample line.",
+        {"sample_line": ("string", "", True)},
+    ),
+    "featureline.from_entity": (
+        "Feature line from a polyline/line/arc, optional elevations from surface.",
+        {
+            "entity": ("string", "", True),
+            "name": ("string", ""),
+            "site": ("string", ""),
+            "surface": ("string", ""),
+            "insert_intermediate": ("boolean", ""),
+            "style": ("string", ""),
+        },
+    ),
+    "featureline.set_elevations": (
+        "Set feature line elevations from surface, raise, or per point.",
+        {
+            "featureline": ("string", "", True),
+            "surface": ("string", ""),
+            "raise": ("number", ""),
+            "point_elevations": ("numbers", ""),
+            "insert_intermediate": ("boolean", ""),
+        },
+    ),
+    "assembly.list_stock": (
+        "Common Civil 3D stock subassembly types by category (lanes, curbs, shoulders, daylight, ditches ...).",
+        {"category": ("string", "e.g. Basic, Lanes, Daylight")},
+    ),
+    "assembly.add_subassembly": (
+        "Add a stock subassembly (or a custom one from a .pkt file) to an assembly, on the left, right or both sides, optionally hooked to a "
+        "point of another subassembly (e.g. a curb on the lane edge). Returns the created names.",
+        {
+            "assembly": ("string", "", True),
+            "type": (
+                "string",
+                "Stock class from assembly_list_stock, e.g. BasicLane (not needed with pkt)",
+            ),
+            "pkt": (
+                "string",
+                "Full path of a Subassembly Composer .pkt file to import instead (see pkt_inspect)",
+            ),
+            "side": ("string", "Left | Right (default) | Both"),
+            "params": (
+                "object",
+                'Parameter values by name, e.g. {"Width": 3.5, "Default Slope": -2}',
+            ),
+            "hook_to": ("string", "Name of a subassembly in this assembly to attach to"),
+            "hook_point_code": (
+                "string",
+                "Point code on hook_to, e.g. ETW (default: its first point)",
+            ),
+            "name": ("string", "Base name (side is appended)"),
+        },
+    ),
+    "assembly.subassembly_params": (
+        "Parameter names, types and values of a subassembly, plus its point codes (for hooking).",
+        {"subassembly": ("string", "Name or handle", True)},
+    ),
+    "assembly.info": (
+        "An assembly's subassemblies with side and what each is hooked to.",
+        {"assembly": ("string", "", True)},
+    ),
+    "site.create": ("Create a site.", {"name": ("string", "", True)}),
+    "parcels.list": (
+        "List parcels in a site with area and perimeter. To CREATE parcels from polylines use "
+        'doc_run_command "_CreateParcelFromObjects" (Civil 3D only offers this in the UI).',
+        {"site": ("string", "", True)},
+    ),
+}

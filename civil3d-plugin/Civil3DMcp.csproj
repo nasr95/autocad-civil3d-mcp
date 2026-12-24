@@ -1,0 +1,61 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Civil 3D 2026 -> net8.0 (default below); 2027 -> dotnet build -p:TargetFramework=net10.0-windows with AcadDir set.
+    No .NET SDK? scripts/plugin-build/build.ps1 builds with the compiler inside AutoCAD.
+    Change AcadDir if Civil 3D is installed somewhere else.
+    No NuGet packages are needed: the Roslyn compiler used by code.execute ships with AutoCAD.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <DefineConstants>$(DefineConstants);ACA;CIVIL;ROSLYN</DefineConstants>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <OutputType>Library</OutputType>
+    <PlatformTarget>x64</PlatformTarget>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>Civil3DMcp</AssemblyName>
+    <Version>0.0.0</Version>
+    <RootNamespace>Civil3DMcp</RootNamespace>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CA1416;CS0162;CS0168;CS0219</NoWarn>
+    <AcadDir Condition="'$(AcadDir)' == ''">C:\Program Files\Autodesk\AutoCAD 2026</AcadDir>
+  </PropertyGroup>
+
+  <!--
+    Release builds are shipped in release/. Keep the builder's local folder names (which can contain
+    personal information) out of the DLL: no debug-file path, and source paths mapped to a neutral root.
+  -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildProjectDirectory)=/civil3d-plugin</PathMap>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="accoremgd"><HintPath>$(AcadDir)\accoremgd.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="acdbmgd"><HintPath>$(AcadDir)\acdbmgd.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="acmgd"><HintPath>$(AcadDir)\acmgd.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="AcWindows"><HintPath>$(AcadDir)\AcWindows.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="AdWindows"><HintPath>$(AcadDir)\AdWindows.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="AecBaseMgd"><HintPath>$(AcadDir)\ACA\AecBaseMgd.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="AecArchMgd"><HintPath>$(AcadDir)\ACA\AecArchMgd.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="AecPropDataMgd"><HintPath>$(AcadDir)\ACA\AecPropDataMgd.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="AecStructureMgd"><HintPath>$(AcadDir)\ACA\AecStructureMgd.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="AecBaseUtilsMgd"><HintPath>$(AcadDir)\ACA\AecBaseUtilsMgd.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="AecProjectBaseMgd"><HintPath>$(AcadDir)\ACA\AecProjectBaseMgd.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="AecCoreMgd"><HintPath>$(AcadDir)\ACA\AecCoreMgd.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="AeccDbMgd"><HintPath>$(AcadDir)\C3D\AeccDbMgd.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="AeccPressurePipesMgd"><HintPath>$(AcadDir)\C3D\AeccPressurePipesMgd.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="AeccDataShortcutMgd"><HintPath>$(AcadDir)\C3D\AeccDataShortcutMgd.dll</HintPath><Private>false</Private></Reference>
+    <!-- Roslyn compiler shipped with AutoCAD (used by code.execute / code.query) -->
+    <Reference Include="Microsoft.CodeAnalysis"><HintPath>$(AcadDir)\Microsoft.CodeAnalysis.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Microsoft.CodeAnalysis.CSharp"><HintPath>$(AcadDir)\Microsoft.CodeAnalysis.CSharp.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+</Project>

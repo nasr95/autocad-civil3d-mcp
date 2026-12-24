@@ -1,0 +1,2499 @@
+[
+ {
+  "name": "acad_status",
+  "module": "SessionTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Version, which product this is (productKind: autocad, architecture, civil3d, ...; the PRODUCT variable says AutoCAD in all of them), whether the AutoCAD Architecture and Civil 3D tools can run here, whether Vehicle Tracking is loaded, any part of the add-in that failed to load (loadFailures), and the active drawing's state."
+ },
+ {
+  "name": "add_property_set",
+  "module": "AcaTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Attach a property set definition to an entity. Args: handle, definition."
+ },
+ {
+  "name": "add_surface_points",
+  "module": "CivilTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Add vertices to a TIN surface. Required: 'surface' (name or handle) and 'points' ([[x,y,z],...]). Returns the surface's new statistics. One undo step."
+ },
+ {
+  "name": "add_to_mass_group",
+  "module": "AcaMassTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Attach mass elements to a mass group, or change the boolean operation of ones already in it. Args: handle (mass group), elements (array of handles), operation (additive|subtractive|intersect|combine, default additive). Reports per element."
+ },
+ {
+  "name": "boolean_mass_elements",
+  "module": "AcaFabricationTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Replace the target mass body with a native BRep boolean result. Operands are copied in WCS before calculation. Preserves target style/layer; operands remain unless eraseOperands=true. Empty results are rejected. All handles must be distinct. Requires expectedDocument and a stable operationKey. Identical retries return the stored receipt; changed arguments with the same key fail. Save the drawing to persist receipts.",
+  "schema": {
+   "type": "object",
+   "required": [
+    "expectedDocument",
+    "operationKey",
+    "target",
+    "operands",
+    "operation"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "expectedDocument": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "operationKey": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "target": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "operands": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048
+     },
+     "minItems": 1,
+     "maxItems": 100
+    },
+    "operation": {
+     "type": "string",
+     "enum": [
+      "union",
+      "subtract",
+      "intersect"
+     ]
+    },
+    "eraseOperands": {
+     "type": "boolean"
+    }
+   }
+  }
+ },
+ {
+  "name": "boolean_solids",
+  "module": "SolidTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Combine 3D solids. Args: operation (union|subtract|intersect), handles [..] (two or more 3D solid handles; for 'subtract' every later solid is subtracted from the first). The first solid survives and keeps its handle; the consumed solids are erased so no empty bodies are left behind. If the result is an empty body it is erased too and 'handle' comes back null."
+ },
+ {
+  "name": "cancel_command",
+  "module": "EscapeTools",
+  "mutating": true,
+  "undo": "tool-defined",
+  "description": "Cancel the command running in the active drawing, like pressing Esc twice. Use it when a command is left waiting at a prompt (CMDACTIVE is not 0, and run_lisp answers 'busy'), e.g. after send_command or a (command ...) in run_lisp gave it too few inputs. Queues Ctrl+C twice with NO Enter after it (Enter at the bare prompt would repeat the last command), then polls CMDACTIVE until it reads 0, sending Ctrl+C again each second, up to three times, for nested or transparent commands. 'timeoutMs' (default 5000, 250 to 60000) bounds the wait; a command still active after it is a 'still_active' error. Nothing is sent when no command is active. Returns the command names that were cancelled. A modal dialog cannot be cancelled this way: use dismiss_dialog. Whatever the command already committed stays in the drawing."
+ },
+ {
+  "name": "check_block",
+  "module": "BlockAuthoringTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Review one block definition ('name') the way a careful drafter would, and return what is wrong in 'issues' (empty and clean:true when nothing is). Checks: entities off layer 0 or with a fixed colour, linetype or lineweight instead of ByBlock; missing block units or description; splines and ellipses where lines and arcs would do; linework that crosses other linework without a mask above it to hide it (a part running under its neighbour); ends that stop just short of the line they should meet (measured to the true arc, within 'gap', default 1/200 of the block's size); lines, arcs or circles drawn twice along each other (a shared edge drawn by both parts, or a duplicate); zero-length pieces; a wipeout drawn above all the linework or one mask covering the whole block. Also reports, without judging: extents and overall size (compare with the object's real dimensions), counts by type, lines versus arcs, the draw order back to front (W for a wipeout), and whether the view is mirror-symmetric about the vertical line through its base point. Optional: 'gap', 'tolerance' (how close counts as touching, default a millionth of the block's size), 'maxResults' (default 20 per list). Read-only."
+ },
+ {
+  "name": "check_drafting",
+  "module": "DraftingTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Check model-space drafting before calling it done. Reports annotation that overlaps other annotation (text, mtext, attributes, dimension and leader text), lines drawn twice, parallel lines a sliver apart, and line ends that touch nothing but stop within 'gap' of another line (a roof sitting just above a wall, a jamb short of its sill). Lines, polylines, arcs and circles count as linework, including inside block references; hidden layers are skipped. Read only. Args, all optional: window [minX, minY, maxX, maxY] (WCS), layers [names], checks (any of 'annotation', 'duplicates', 'gaps'; default all), gap (default 1 in, 1/12 ft, 25 mm, 2.5 cm or 0.025 m by INSUNITS), sliver (largest separation reported as a sliver, default gap / 4), maxResults (per check, default 200).",
+  "schema": {
+   "type": "object",
+   "required": [],
+   "additionalProperties": false,
+   "properties": {
+    "window": {
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": -1000000000000,
+      "maximum": 1000000000000
+     },
+     "minItems": 4,
+     "maxItems": 4
+    },
+    "layers": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048
+     },
+     "minItems": 1,
+     "maxItems": 5000
+    },
+    "checks": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "enum": [
+       "annotation",
+       "duplicates",
+       "gaps"
+      ]
+     },
+     "minItems": 1,
+     "maxItems": 3
+    },
+    "gap": {
+     "type": "number",
+     "minimum": 1e-09,
+     "maximum": 1000000000000
+    },
+    "sliver": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1000000000000
+    },
+    "maxResults": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 5000
+    }
+   }
+  }
+ },
+ {
+  "name": "check_interference",
+  "module": "SolidTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Find 3D solids that occupy the same space. Parts of a modelled object should touch, not run through each other: an overlap is a part modelled too long, or a boolean that was skipped, and it shows as wrong lines in every view projected from the model. Args: handles [..] (two or more 3D solids; omit to test every solid in 'space', default model), tolerance (smallest overlap volume to report; default a millionth of the smaller solid of each pair, so faces that only touch are not reported). Up to 80 solids a call, listed or found: test one assembly or one region at a time. Solids are compared only with others in the same space or block; 'notCompared' counts the pairs left out for that reason. Returns { clean, solids, pairsTested, overlaps: [{ a, b, volume, shareOfSmaller, extents }] } with the largest overlap first; a pair that interferes but could not be measured has a null volume and a 'note'. Read-only: the common volume is measured on copies, which are discarded."
+ },
+ {
+  "name": "checkpoint_drawing",
+  "module": "WorkflowTools",
+  "mutating": true,
+  "undo": "not-undoable",
+  "description": "Save the named active drawing, copy it to a NEW DWG, reopen the copy and verify its model-space handles. Returns SHA-256 and recovery context. File writes cannot be undone. Relative xrefs still use the original drawing directory; this is a checkpoint, not a packaged project.",
+  "schema": {
+   "type": "object",
+   "required": [
+    "expectedDocument",
+    "path"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "expectedDocument": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "path": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "expectedHandles": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048
+     },
+     "minItems": 0,
+     "maxItems": 5000
+    }
+   }
+  }
+ },
+ {
+  "name": "civil_status",
+  "module": "CivilTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "What this Civil 3D drawing holds: drawing units and coordinate system, and how many surfaces, alignments, profiles, sites, COGO points, point groups, corridors and pipe networks it has. Call this first in a Civil 3D drawing. Read-only."
+ },
+ {
+  "name": "clone_aec_style",
+  "module": "AcaFabricationTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Clone an existing mass, slab, structural member style or MV-block definition to a NEW name. Does not change existing instances. Requires expectedDocument and a stable operationKey. Identical retries return the stored receipt; changed arguments with the same key fail. Save the drawing to persist receipts.",
+  "schema": {
+   "type": "object",
+   "required": [
+    "expectedDocument",
+    "operationKey",
+    "kind",
+    "source",
+    "name"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "expectedDocument": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "operationKey": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "kind": {
+     "type": "string",
+     "enum": [
+      "mass",
+      "slab",
+      "member",
+      "mvblock"
+     ]
+    },
+    "source": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    }
+   }
+  }
+ },
+ {
+  "name": "convert_alignment_stations",
+  "module": "CivilTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Convert between drawing coordinates and an alignment's stations. Required: 'alignment' (name or handle), and either 'points' ([[x,y],...], each answered with its station and offset: negative offset is left of the alignment looking up station) or 'stations' ([[station, offset],...] or [station,...], each answered with its x and y). A point beyond the ends of the alignment answers null. Read-only."
+ },
+ {
+  "name": "convert_roof_to_slabs",
+  "module": "AcaSlabRoofTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Turn an AEC Roof into one RoofSlab per roof face, as one undoable step. ACA works out the hips, valleys and ridges for any footprint; each slab is then cut so the edges where slabs meet (hips, valleys, ridges) are plumb and meet exactly, and the eave edges take the cut the design calls for. Args: roof (handle); optional eaveCut ('square', which is how the roof itself ends, or 'plumb'; default square), eaveAngleDegrees (an angle added to that cut, counter-clockwise looking from the slab), eaveEdgeStyle (a roof slab edge style for the eaves, e.g. a fascia), style (roof slab style, default Standard), layer, keepRoof (default false: the roof is erased once the slabs exist). The slabs take the roof's thickness and sit on its top surface; a plumb eave is cut straight down from the roof's top edge."
+ },
+ {
+  "name": "copy_entities",
+  "module": "EntityTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Copy entities by handle list into their own space. Args: handles [..], and either displacement [dx,dy(,dz)] or from + to points. Returns the new handles."
+ },
+ {
+  "name": "create_alignment",
+  "module": "CivilTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Create a Civil 3D alignment from a polyline. Required: 'name' and 'handle' (a lightweight polyline; its direction is the direction of increasing station). Optional: 'style' and 'labelSet' (names; default the drawing's defaults for new alignments), 'layer' (default the current layer), 'site' (a site name; default none, a siteless alignment), 'addCurves' (default false: true adds a curve between tangents that meet at a corner), 'eraseSource' (default false: the polyline is kept). Returns the alignment's handle, length and stations. One undo step."
+ },
+ {
+  "name": "create_arc",
+  "module": "EntityTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Draw an arc counter-clockwise from startAngle to endAngle (DEGREES). Args: center, radius, startAngle, endAngle; optional layer, colorIndex, linetype, space."
+ },
+ {
+  "name": "create_block",
+  "module": "BlockAuthoringTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Define a block from clean 2D linework, the way a drafter would: everything on layer 0 with colour, linetype, lineweight and plot style ByBlock (so a reference takes the properties of the layer it is inserted on), block units and a description set, and the draw order stored. Required: 'name'. Give the geometry ONE of two ways. (1) 'shapes': an array listed BACK TO FRONT. Each shape: 'name' (for the report), 'outline' (a closed boundary as [[x,y],...] or [[x,y,bulge],...]; bulge is the tangent of a quarter of the arc's angle for the piece leaving that vertex, positive counter-clockwise, 0 straight), 'mask' (true puts a wipeout the size of that outline behind the shape's own lines, hiding whatever was listed before it), 'lines' (more linework inside the shape: each an open polyline [[x,y,bulge?],...] or {points:[...], closed:true}), 'circles' ([[cx,cy,r],...]), 'drawOutline' (default true; false keeps the outline for the mask only). (2) 'handles': existing entities in the drawing, back to front; they are copied in, set to layer 0 and ByBlock unless keepProperties is true, and the originals erased unless keepOriginals is true. Optional: 'basePoint' ([x,y]; that point of the geometry becomes the block's insertion point, default the origin), 'description', 'units' (inches, feet, millimeters, centimeters, meters, unitless; default the drawing's INSUNITS), 'explodable' (default true), 'uniformScale' (default false), 'maskTolerance' (how far a mask's straight edges may stray from an arc of its outline; default 1/5000 of the block's size), 'replace' (default false: an existing name is an error; true redefines it and every reference follows; a dynamic block is refused). How to draw the shapes: construct them from the object's real dimensions rather than tracing a picture: a few lines and circular arcs with tangent joins, symmetric about the centreline, no splines. Where parts only touch, do not overlap them and do not mask: stop a part at its neighbour and draw a shared edge once, in the shape on top, the neighbour being an open polyline whose ends land on it. Use 'mask' only where one part really is in front of another, one mask per shape, never one mask over the whole object (openings between legs must stay see-through). Conventional base points: a plan at the middle of the back edge with the front toward -Y, a front view at the middle of the bottom, a side view at the back bottom corner. Returns the block's handle, extents and size, counts, each shape's entity handles (to tell them apart later, for example in the Block Editor), and WIPEOUTFRAME when masks were made (1 shows and plots mask edges; 2 shows without plotting; 0 hides them). Run check_block on the result. One undo step."
+ },
+ {
+  "name": "create_box",
+  "module": "SolidTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Create a 3D solid box. Args: length (along local X), width (along local Y), height (along local Z); placement via center [x,y,z] (centre of the box), basePoint (centre of the bottom face), or corner (minimum corner, unrotated boxes only); optional axis [x,y,z] for the local +Z direction, layer, colorIndex, space (model|paper|current)."
+ },
+ {
+  "name": "create_center_mark",
+  "module": "DraftingTools",
+  "mutating": true,
+  "undo": "tool-defined",
+  "description": "Add AutoCAD's associative centre mark (the CENTERMARK command) to a circle or arc: it follows the circle and extends past its edge, unlike centre lines drawn as plain lines. The mark takes the CENTERLAYER, CENTERLTYPE and CENTEREXE settings. Args: handle (a circle or arc in the current space); optional layer. Runs the command at the command line, so the mark and a layer change are separate undo steps.",
+  "schema": {
+   "type": "object",
+   "required": [
+    "handle"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "handle": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "layer": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    }
+   }
+  }
+ },
+ {
+  "name": "create_centerline",
+  "module": "DraftingTools",
+  "mutating": true,
+  "undo": "tool-defined",
+  "description": "Add AutoCAD's associative centreline (the CENTERLINE command) between two lines, e.g. the sides of a slot or a hole in section. Args: first, second (handles of two lines in the current space); optional layer. Runs the command at the command line, so the centreline and a layer change are separate undo steps.",
+  "schema": {
+   "type": "object",
+   "required": [
+    "first",
+    "second"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "first": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "second": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "layer": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    }
+   }
+  }
+ },
+ {
+  "name": "create_circle",
+  "module": "EntityTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Draw a circle. Args: center [x,y(,z)], radius; optional layer, colorIndex, linetype, space."
+ },
+ {
+  "name": "create_cogo_points",
+  "module": "CivilTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Create Civil 3D COGO points. Required: 'points' ([[x,y,z],...]; x is the easting, y the northing). Optional: 'description' (the raw description given to every point; description keys in the drawing then set style and layer). Point numbers are the next free ones. Returns each point's number and handle. One undo step."
+ },
+ {
+  "name": "create_column_grid",
+  "module": "AcaGridStructureTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Create an AEC structural column grid (AecsDbColumnGrid) in model space. X/Y bays are either uniform - 'xBays' (count) with 'xSpacing', same for y - or explicitly non-uniform via 'xSpacings' / 'ySpacings' (arrays of bay widths, laid out as grid lines at the running total, so [20,20,30] gives lines at 0, 20, 40, 70). Optional: 'origin' [x,y,z] (default 0,0,0), 'rotation' (degrees) or 'rotationRadians', 'normal' [x,y,z], 'xAxisLength'/'yAxisLength' overrides, 'xStartOffset'/'xEndOffset' and the y equivalents, 'layer', 'space' (model|paper|current|<layout name>, default current). Rectangular only - see the module notes for radial/custom. One undo step."
+ },
+ {
+  "name": "create_cone",
+  "module": "SolidTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Create a 3D solid cone or truncated cone via Solid3d.CreateFrustum. Args: radius (base), height; optional topRadius (default 0 = a true cone), radiusY (elliptical base, defaults to radius), center or basePoint, axis, layer, colorIndex, space."
+ },
+ {
+  "name": "create_curtain_wall",
+  "module": "AcaAssemblyTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Create an AEC CurtainWallLayout from a baseline, as one undo step. Args: startPoint [x,y,z], endPoint [x,y,z], optional arcPoint [x,y,z] (a third point ON the arc - supply it for a curved curtain wall), style (CurtainWallLayoutStyle name; the drawing's Standard style is used when omitted), height (base height; the style default is used when omitted), normal [x,y,z] (default [0,0,1]), space (current|model|paper, default current), layer, description. The grid (divisions, mullions, infills) comes from the style and is not editable here."
+ },
+ {
+  "name": "create_cylinder",
+  "module": "SolidTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Create a 3D solid cylinder via Solid3d.CreateFrustum with topRadius == radius. Args: radius, height; optional radiusY (elliptical cylinder, defaults to radius), center or basePoint, axis, layer, colorIndex, space."
+ },
+ {
+  "name": "create_dimension",
+  "module": "AnnotationTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Create a linear dimension in the current space between point1 and point2, with the dimension line through linePoint. Args: point1, point2, linePoint (all [x,y(,z)], required), type (aligned|rotated, default aligned), rotationDegrees (rotated only, default 0), text (optional override; '<>' means the measured value), styleName (optional dimension style), layer (optional, must already exist). annotative (default: the dimension style's setting; AutoCAD does not apply it by itself): an annotative dimension is flagged before it is added to the drawing, the only order AutoCAD sizes correctly, and gets exactly one scale context: annotationScale (a scale name such as '1/4\" = 1'-0\"' or a factor such as 48) or else the current CANNOSCALE in model space, 1:1 in paper space. Its text, arrows and gaps are then the style's plotted sizes times that scale. annotative:false on an annotative style sets a DIMSCALE override equal to the scale instead, so the dimension plots at the style's sizes at that one scale. Annotative adds no other scales, and the dimension only shows in viewports at its scale unless ANNOALLVISIBLE is on. Returns {handle, dimensionType, measurement, annotative, annotationScale, dimscale}."
+ },
+ {
+  "name": "create_door",
+  "module": "AcaOpeningTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Create an AEC Door, style it, append it to the wall's own block and ANCHOR it to that wall with AnchorOpeningBaseToWall so ACA cuts the opening. Position accepts EITHER 'distanceAlongWall' (a number measured along the wall baseline - the native anchor parameter) OR 'position' ([x,y] / [x,y,z] absolute WCS point, projected onto the wall baseline and converted to that distance; exact on curved walls too). Args: wallHandle, distanceAlongWall | position, style (default the drawing's Standard door style), width, height, rise, headHeight | sillHeight, measureFrom (start|end|middle, default start), measureTo (center|start|end, default center), flipHinge (bool - mirrors the door along the wall, i.e. the other hinge jamb), flipSwing (bool - swings to the other wall face), openPercent, leafWidth, layer. One undo step. If the anchor does not take, the whole transaction is rolled back and nothing is written."
+ },
+ {
+  "name": "create_elevation",
+  "module": "AcaSectionTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Create an AEC building ELEVATION line and (by default) generate its 2D elevation, as one undoable step. ALL POINTS ARE WCS - the current UCS is ignored and pinned to World while ACA works, so the line always lies in the world XY plane. Give start [x,y] and end [x,y] (or points: an array of 2+ [x,y] for a jogged line; Z is flattened to the first point's Z). The line looks to the LEFT of its travel direction, so draw it with the wall on your left (north wall W->E, east wall N->S, south wall E->W, west wall S->N); reverse (bool) flips the side. depth is how far it looks (default ACA's standard: 120 in imperial, 3000 mm metric); height (omit to use the model extents), lowerExtension (default ACA's), name. generate (default true) runs ACA's generator over include (array of handles) or, by default, every AEC object, 3D solid and block in the target space (space: model|current, default model) except spaces (includeSpaces) and other section/elevation objects; excludeLayers narrows that. placeAt [x,y] moves the 2D result so its lower-left corner lands there (WCS); label adds centred text under it (labelHeight, default TEXTSIZE x DIMSCALE; labelLayer, must exist) - placeAt/label/labelHeight/labelLayer apply only when generate is true. Returns the line (with the side it looks to, per segment for jogged lines), the AEC_2D_SECTION handle, its extents and the UCS state that was pinned."
+ },
+ {
+  "name": "create_layout",
+  "module": "LayoutTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Create a new layout tab. Args: name, setCurrent (default false)."
+ },
+ {
+  "name": "create_layout_curve",
+  "module": "AcaGridStructureTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Create an AEC layout curve (AecDbLayoutCurve) along an existing curve entity - the anchoring host used to array objects along a line, arc or polyline. Required: 'curveHandle'. Optional: 'layoutMode' (Manual|Repeat|SpaceOut, default Repeat), 'spacing', 'startOffset', 'endOffset', 'positions' (array of node positions along the curve, used with Manual), 'layer', 'space'. One undo step."
+ },
+ {
+  "name": "create_layout_grid_2d",
+  "module": "AcaGridStructureTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Create a generic AEC 2d layout grid (AecDbLayoutGrid2d) - the anchoring host used to array objects on a rectangular grid. Identical arguments to create_column_grid; the difference is the object class, so this one carries no column-grid labelling data."
+ },
+ {
+  "name": "create_line",
+  "module": "EntityTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Draw a line. Args: start [x,y(,z)], end [x,y(,z)]; optional layer, colorIndex, linetype, space."
+ },
+ {
+  "name": "create_mass_element",
+  "module": "AcaMassTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Create an ACA mass element (conceptual massing primitive) as one undoable step. Args: shape (default Box - call list_mass_shapes), position [x,y,z] (alias 'location'), width, depth, height, radius, rise, deviation, rotation (degrees) or rotationRadians, normal [x,y,z], style (mass element style name, default Standard), profile (profile definition name - required for Extrusion/Revolution and rejected for every other shape), layer, description, subType, useLayerKey (bool, apply the ACA layer key instead of the current layer), space (model|paper|current, default model)."
+ },
+ {
+  "name": "create_mass_group",
+  "module": "AcaMassTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Create an ACA mass group - the boolean tree that combines mass elements into one solid - as one undoable step. Args: elements (array of mass element handles to add), operation (additive|subtractive|intersect|combine, default additive, applied to every element), position [x,y,z], supportsAnchoring (bool), layer, description, space."
+ },
+ {
+  "name": "create_material",
+  "module": "MaterialTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Make a plain coloured render material, or update one. It shows in the Shaded, Realistic and Conceptual visual styles, not in 2D Wireframe. Required: 'name' and 'color' ([r,g,b], 0 to 255). Optional: 'opacity' (0 to 1, default 1; glass is about 0.3), 'gloss' (0 to 1, default 0.2: how tight the highlight is), 'description', 'replace' (default false: an existing name is an error; true updates it, and everything using it follows). The diffuse, ambient and specular channels are all set, so the object shades in the colour given. Assign it with set_material. Not AutoCAD Architecture's Material Definitions (hatches and section graphics by component), which are a separate style. One undo step."
+ },
+ {
+  "name": "create_member",
+  "module": "AcaGridStructureTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Create a structural member (AecsDbMember) from 'start' to 'end'. Optional: 'memberType' (Beam|Column|Brace, default Beam), 'style' (member style name, default the drawing's Standard), 'justification' (Baseline|TopLeft|TopCenter|TopRight|MiddleLeft|MiddleCenter|MiddleRight|BottomLeft|BottomCenter|BottomRight), 'roll' (degrees) or 'rollRadians', 'normal' [x,y,z], 'startOffset'/'endOffset', 'autoTrim' (yes|no|byStyle), 'layer', 'space'. One undo step."
+ },
+ {
+  "name": "create_member_profile",
+  "module": "AcaFabricationTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Create a structural profile and matching single-component member style from a closed contour. vertices are [profileX,profileY,bulgeToNext], with positive profileX to the path's left and profileY upward. Applies the profile at every detail level. Explicit units prevent silent 25.4x scaling. Requires expectedDocument and a stable operationKey. Identical retries return the stored receipt; changed arguments with the same key fail. Save the drawing to persist receipts.",
+  "schema": {
+   "type": "object",
+   "required": [
+    "expectedDocument",
+    "operationKey",
+    "name",
+    "vertices",
+    "profileUnits",
+    "drawingUnits"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "expectedDocument": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "operationKey": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "vertices": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "number",
+       "minimum": -1000000000000,
+       "maximum": 1000000000000
+      },
+      "minItems": 3,
+      "maxItems": 3
+     },
+     "minItems": 3,
+     "maxItems": 256
+    },
+    "profileUnits": {
+     "type": "string",
+     "enum": [
+      "Millimeters",
+      "Centimeters",
+      "Meters",
+      "Inches",
+      "Feet"
+     ]
+    },
+    "drawingUnits": {
+     "type": "string",
+     "enum": [
+      "Millimeters",
+      "Centimeters",
+      "Meters",
+      "Inches",
+      "Feet"
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "create_mitered_member_path",
+  "module": "AcaFabricationTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Create ACA structural braces along an OPEN horizontal WCS path, with native start/end miter planes. Uses a single-component, untapered profile style. Baseline justification; positive profileX lies left of travel, profileY points up. Rejects reversing corners and short segments whose miters cross. Requires expectedDocument and a stable operationKey. Identical retries return the stored receipt; changed arguments with the same key fail. Save the drawing to persist receipts.",
+  "schema": {
+   "type": "object",
+   "required": [
+    "expectedDocument",
+    "operationKey",
+    "points",
+    "style",
+    "layer"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "expectedDocument": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "operationKey": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "points": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "number",
+       "minimum": -1000000000000,
+       "maximum": 1000000000000
+      },
+      "minItems": 3,
+      "maxItems": 3
+     },
+     "minItems": 2,
+     "maxItems": 128
+    },
+    "style": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "layer": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    }
+   }
+  }
+ },
+ {
+  "name": "create_mleader",
+  "module": "AnnotationTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Create an MText multileader in the current space, arrow at arrowPoint and text at textPoint. Args: text, arrowPoint [x,y(,z)] (the arrow tip), textPoint [x,y(,z)] (all required); vertices [[x,y(,z)],...] (optional bend points between arrow and text, listed from the arrow); textAngle 'horizontal' (text stays level whatever the leader's slope) | 'insert' | 'rightReading' (default: the style's); styleName (MLeader style), layer (must already exist). Text size: textHeight in drawing units or paperHeight as plotted, not both; default the style's text height (textHeight 0 also means the style's). annotative (default: the style's setting): an annotative leader gets exactly one scale context, annotationScale (a scale name such as '1/4\" = 1'-0\"' or a factor such as 48) or else the current CANNOSCALE in model space, 1:1 in paper space, and its arrow, gaps and text are the style's plotted sizes times that scale. A non-annotative leader given paperHeight, or annotative:false on an annotative style, is sized for that scale through its overall scale (MLEADERSCALE) instead and plots right at that one scale only. Annotative adds no other scales, and the leader only shows in viewports at its scale unless ANNOALLVISIBLE is on. Returns {handle, leaderLineIndex, vertexCount, annotative, annotationScale, textHeight (drawing units), paperHeight, leaderScale}."
+ },
+ {
+  "name": "create_mtext",
+  "module": "EntityTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Place multiline text (MTEXT). Args: text, position [x,y(,z)]; optional rotation (degrees), textStyle, layer, colorIndex, linetype, space. Wrap width: width in drawing units or paperWidth as plotted (0 or absent = unbounded). Text size: height in drawing units or paperHeight as plotted (drawing height = paperHeight × the scale), not both. annotative (default: the text style's setting, which AutoCAD does not apply by itself): annotative text gets exactly one scale context, annotationScale (a scale name such as '1/4\" = 1'-0\"' or a factor such as 48) or else the current CANNOSCALE in model space (the Model tab's, even while a layout is current), 1:1 in paper space, and its drawing height is set to paper height × that scale, because AutoCAD does not scale a height set through the API. With no height given, annotative text plots at the style's fixed height, else TEXTSIZE; other text is TEXTSIZE drawing units tall. Annotative adds no other scales, and the text only shows in viewports at its scale unless ANNOALLVISIBLE is on. paperHeight on non-annotative text sizes it for that one scale. Returns 'annotation' with the scale used, both heights and both widths."
+ },
+ {
+  "name": "create_mvblock_from_solids",
+  "module": "AcaFabricationTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Clone WCS solids into a new model block and MV definition. Requires an existing templateDefinition with display representations. Creates at basePoint, or replaces only replaceHandle while retaining its location/rotation/scale. Geometry is converted into that reference's local frame, preserving the input solids' WCS size. Source solids remain unless eraseSources=true. Requires expectedDocument and a stable operationKey. Identical retries return the stored receipt; changed arguments with the same key fail. Save the drawing to persist receipts.",
+  "schema": {
+   "type": "object",
+   "required": [
+    "expectedDocument",
+    "operationKey",
+    "name",
+    "solids",
+    "templateDefinition",
+    "layer"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "expectedDocument": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "operationKey": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "solids": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048
+     },
+     "minItems": 1,
+     "maxItems": 1000
+    },
+    "templateDefinition": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "layer": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "basePoint": {
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": -1000000000000,
+      "maximum": 1000000000000
+     },
+     "minItems": 3,
+     "maxItems": 3
+    },
+    "replaceHandle": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "eraseSources": {
+     "type": "boolean"
+    }
+   }
+  }
+ },
+ {
+  "name": "create_opening",
+  "module": "AcaOpeningTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Create a plain AEC wall Opening (no door or window leaf) and anchor it into a wall. Openings carry no style - pass 'shape' (an OpenShapeType name, default Rectangular; see list_opening_styles) and optionally 'endcapStyle'. Args: wallHandle, distanceAlongWall | position, shape, width, height, rise, headHeight | sillHeight, measureFrom, measureTo, flipHinge, flipSwing, endcapStyle, layer. One undo step; rolls back entirely if the anchor fails."
+ },
+ {
+  "name": "create_point",
+  "module": "EntityTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Place a POINT. Args: position [x,y(,z)]; optional layer, colorIndex, linetype, space."
+ },
+ {
+  "name": "create_polyline",
+  "module": "EntityTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Draw an LWPOLYLINE. Args: vertices [[x,y],...] (2 or more); optional closed (bool), bulges [b,...] aligned to vertices, elevation, layer, colorIndex, linetype, space."
+ },
+ {
+  "name": "create_project_construct",
+  "module": "AcaProjectTools",
+  "mutating": true,
+  "undo": "not-undoable",
+  "description": "Create a new option by copying the saved active construct through ACA's project API, in the SAME category/directory. Preserves drawing coordinates, relative xref base directory and project metadata. Requires its APJ path, the active source DWG path, and a new file stem (no extension). Does not change the current Project Navigator project. Refuses unsaved edits and existing destinations. File/project effects are not undoable; inspect any partial output before retrying.",
+  "schema": {
+   "type": "object",
+   "required": [
+    "expectedDocument",
+    "expectedProject",
+    "name"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "expectedDocument": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "expectedProject": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    }
+   }
+  }
+ },
+ {
+  "name": "create_projection_symbol",
+  "module": "DraftingTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Draw the ISO 128-3 projection symbol: a truncated cone's side view beside its end view (two circles), with centre lines. In first angle the cone's large end faces the circles; in third angle its small end does, which is the difference people draw backwards. Args: angle ('first' | 'third'), position [x, y(, z)] (the symbol's centre), size (the large diameter in drawing units; the whole symbol is 2.5 x size wide); optional layer, centerLayer (default layer), centerLinetype (a loaded linetype for the centre lines), space (model | paper | current, default current).",
+  "schema": {
+   "type": "object",
+   "required": [
+    "angle",
+    "position",
+    "size"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "angle": {
+     "type": "string",
+     "enum": [
+      "first",
+      "third"
+     ]
+    },
+    "position": {},
+    "size": {
+     "type": "number",
+     "minimum": 1e-09,
+     "maximum": 1000000000000
+    },
+    "layer": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "centerLayer": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "centerLinetype": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "space": {
+     "type": "string",
+     "enum": [
+      "model",
+      "paper",
+      "current"
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "create_pyramid",
+  "module": "SolidTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Create a 3D solid pyramid or frustum on a regular polygon base. Args: height, sides (3-64), radius (circumscribed radius of the base polygon); optional topRadius (default 0 = a true pyramid), center or basePoint, axis, layer, colorIndex, space."
+ },
+ {
+  "name": "create_railing",
+  "module": "AcaAssemblyTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Create a free-standing AEC Railing along a path, as one undo step. Args: style (RailingStyle name; Standard when omitted), and EITHER pathHandle (handle of an existing LWPOLYLINE, LINE or ARC to trace - arcs are kept as arcs) OR startPoint [x,y] + endPoint [x,y] for a single straight run. Optional: space, layer, description. The path is taken in the WCS XY plane at Z=0; attaching the railing to a stair (AnchorRailingToStair) is not implemented - see the class remarks."
+ },
+ {
+  "name": "create_roof",
+  "module": "AcaSlabRoofTools",
+  "mutating": true,
+  "undo": "tool-defined",
+  "description": "Create an AEC Roof (the single multi-pitch roof object, not a RoofSlab) from a closed boundary. Args: points OR polyline; slope (radians) or slopeDegrees (required); plateHeight (eave height, default 0); overhang (default 0); thickness; thicknessDirection (roof|floor, default roof); normal; space; layer. The boundary becomes one peaked RoofSegment per edge, so every edge is an eave and the roof is hipped all round, with valleys at inside corners. A four-edge boundary is built directly as one undo step. Any other outline goes through ACA's ROOFCONVERT on a temporary polyline, then each edge gets the slope, plate height and overhang: three undo steps, and the roof is erased again if it fails to calculate."
+ },
+ {
+  "name": "create_roof_slab",
+  "module": "AcaSlabRoofTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Create an AEC RoofSlab - same arguments as create_slab (style names come from the roof slab style dictionary) plus overhang, which is applied as a uniform per-edge offset via SetEdgeOffsetAt. Use slope/slopeDegrees for the pitch. Rolled back if the resulting slab reports itself invalid."
+ },
+ {
+  "name": "create_section",
+  "module": "AcaSectionTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Create an AEC building SECTION line and (by default) generate its 2D section, as one undoable step. Same arguments and WCS guarantees as create_elevation: start/end or points (WCS, flattened to one plane), reverse, depth, height, lowerExtension, name, generate, include, includeSpaces, excludeLayers, space, and - only when generate is true - placeAt, label, labelHeight, labelLayer. The section cuts along the line and looks to the LEFT of its travel direction."
+ },
+ {
+  "name": "create_slab",
+  "module": "AcaSlabRoofTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Create an AEC Slab from a closed boundary, as one undoable step. Args: points ([[x,y,z], ...], the boundary, with optional bulges [b0, b1, ...]: one per point, the polyline bulge of the edge from that point to the next) OR polyline (handle of a closed LWPOLYLINE; its arcs are kept as arc edges); style (slab style name, default the drawing's Standard); thickness (BaseThickness); verticalOffset; horizontalOffset; slope (radians) or slopeDegrees; pivotPoint; normal (default the polyline's normal, else [0,0,1]); basePoint + direction (uses the SetBaseCurve overload that takes an origin and a direction instead of useAsIs); useAsIs (default true); space (model|paper|current); layer. Rolled back if the resulting slab reports itself invalid."
+ },
+ {
+  "name": "create_slope_symbol",
+  "module": "DraftingTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Draw a roof pitch symbol above a roof line: a right triangle with its hypotenuse parallel to the roof, the horizontal leg on top labelled with the run (12) and the vertical leg dropping to the roof labelled with the rise, which is read off the line's own slope. Args: line (handle of a LINE on the roof edge) or points [[x1, y1], [x2, y2]] (two points on it); leg (length of the horizontal leg in drawing units); optional at [x, y] (where along the roof, default the middle), offset (gap above the roof line, default leg / 4), run (default 12), rise (label text to use instead of the computed one), textHeight (default leg / 3), layer, space.",
+  "schema": {
+   "type": "object",
+   "required": [
+    "leg"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "line": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "points": {
+     "type": "array",
+     "items": {},
+     "minItems": 2,
+     "maxItems": 2
+    },
+    "leg": {
+     "type": "number",
+     "minimum": 1e-09,
+     "maximum": 1000000000000
+    },
+    "at": {},
+    "offset": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1000000000000
+    },
+    "run": {
+     "type": "number",
+     "minimum": 1e-09,
+     "maximum": 1000000000000
+    },
+    "rise": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "textHeight": {
+     "type": "number",
+     "minimum": 1e-09,
+     "maximum": 1000000000000
+    },
+    "layer": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "space": {
+     "type": "string",
+     "enum": [
+      "model",
+      "paper",
+      "current"
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "create_space",
+  "module": "AcaSpaceTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Create an AEC Space from a boundary, as one undoable step. Give EITHER points (an array of [x,y] or [x,y,z], 3 or more, outer boundary) OR polylineHandle (a closed LWPOLYLINE - arcs/bulges are preserved - or a CIRCLE). Optional holes: an array of point arrays, each becoming a void ring. Optional: style (SpaceStyle name; defaults to the drawing's standard style), name, description, layer, elevation, location ([x,y,z] ECS origin), ceilingHeight, floorThickness, ceilingThickness, overallHeight, spaceAboveCeiling, spaceBelowFloor, geometryType (TwoD|Extrusion, default Extrusion - FreeForm needs a modeller body and is refused at creation), justification (TopOfFloor|BottomOfFloor|SpaceBelowFloor), space (model|current), and dryRun (validate the boundary and report its area/perimeter without writing anything)."
+ },
+ {
+  "name": "create_sphere",
+  "module": "SolidTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Create a 3D solid sphere. Args: radius; optional center [x,y,z], layer, colorIndex, space."
+ },
+ {
+  "name": "create_surface_profile",
+  "module": "CivilTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Create an existing-ground profile: the elevations of a surface along an alignment. Required: 'alignment' and 'surface' (each a name or handle). Optional: 'name' (default '<surface> along <alignment>'), 'style' and 'labelSet' (names; default the drawing's defaults for new profiles), 'layer' (default the current layer). Returns the profile's handle, stations and elevation range. The profile is data: drawing it needs a profile view, which this tool does not make. One undo step."
+ },
+ {
+  "name": "create_text",
+  "module": "EntityTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Place single-line text (DBText). Args: text, position [x,y(,z)]; optional rotation (degrees), textStyle, layer, colorIndex, linetype, space. Text size: height in drawing units or paperHeight as plotted (drawing height = paperHeight × the scale), not both. annotative (default: the text style's setting, which AutoCAD does not apply by itself): annotative text gets exactly one scale context, annotationScale (a scale name such as '1/4\" = 1'-0\"' or a factor such as 48) or else the current CANNOSCALE in model space (the Model tab's, even while a layout is current), 1:1 in paper space, and its drawing height is set to paper height × that scale, because AutoCAD does not scale a height set through the API. With no height given, annotative text plots at the style's fixed height, else TEXTSIZE; other text is TEXTSIZE drawing units tall. Annotative adds no other scales, and the text only shows in viewports at its scale unless ANNOALLVISIBLE is on. paperHeight on non-annotative text sizes it for that one scale. Returns 'annotation' with the scale used and both heights."
+ },
+ {
+  "name": "create_tin_surface",
+  "module": "CivilTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Create a Civil 3D TIN surface. Required: 'name'. Optional: 'points' ([[x,y,z],...], three or more, added as surface vertices), 'style' (a surface style name; default the drawing's default for new surfaces), 'layer', 'description'. Returns the surface's handle, the style used and its statistics. Add more points later with add_surface_points. One undo step."
+ },
+ {
+  "name": "create_torus",
+  "module": "SolidTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Create a 3D solid torus lying in the plane perpendicular to its axis. Args: majorRadius (centre of the tube from the centre of the torus), minorRadius (tube radius); optional center, axis, layer, colorIndex, space."
+ },
+ {
+  "name": "create_viewport",
+  "module": "SheetTools",
+  "mutating": true,
+  "undo": "tool-defined",
+  "description": "Create floating viewports on a paper-space layout using the only call pattern that is safe in AutoCAD 2027. Erasing viewports and switching layouts in one commit hangs AutoCAD, and turning on a viewport created in the same commit crashes it intermittently, so this runs separate main-thread steps, each its own commit: (1) make the layout current, unless it already is; (2) create the viewports switched off; (3) turn them on and lock them; (4) optionally switch back. It never erases anything: to replace viewports, erase the old ones with delete_entities in an earlier call (that tool does not switch layouts). Args: layout (paper-space layout name); viewports: array of {center [x,y] on the sheet; view (named model view) or viewCenter [x,y] in model space; scale (\"1/4\\\" = 1'-0\\\"\", \"1:48\", or a factor such as 0.0208333) or viewHeight; width/height on the sheet (default: the view's size x scale; with a view, both sizes and no scale, the view is fitted); locked (default true); layer; annotationScale}; restoreLayout (default false). Returns the handles and each viewport's state read back from the drawing. Undo: NOT one step - one Ctrl+Z per commit the reply lists under 'commits' (up to four); to take viewports back, erase the returned handles with delete_entities.",
+  "schema": {
+   "type": "object",
+   "required": [
+    "layout",
+    "viewports"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "layout": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "viewports": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "center"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "center": {
+        "type": "array",
+        "items": {
+         "type": "number",
+         "minimum": -1000000000000,
+         "maximum": 1000000000000
+        },
+        "minItems": 2,
+        "maxItems": 2,
+        "description": "[x, y] centre of the viewport on the sheet, in paper units."
+       },
+       "view": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048,
+        "description": "A named model-space view to show; the viewport is sized from it."
+       },
+       "viewCenter": {
+        "type": "array",
+        "items": {
+         "type": "number",
+         "minimum": -1000000000000,
+         "maximum": 1000000000000
+        },
+        "minItems": 2,
+        "maxItems": 2,
+        "description": "[x, y] model-space point at the viewport's centre, instead of a named view."
+       },
+       "scale": {
+        "description": "\"1/4\\\" = 1'-0\\\"\", \"1:48\", or a factor in paper units per model unit (1/48 = 0.0208333)."
+       },
+       "viewHeight": {
+        "type": "number",
+        "minimum": 1e-09,
+        "maximum": 1000000000000,
+        "description": "Model units shown top to bottom, instead of a scale."
+       },
+       "width": {
+        "type": "number",
+        "minimum": 1e-09,
+        "maximum": 1000000000000,
+        "description": "Paper width. Default: the view's width x scale."
+       },
+       "height": {
+        "type": "number",
+        "minimum": 1e-09,
+        "maximum": 1000000000000,
+        "description": "Paper height. Default: the view's height x scale."
+       },
+       "locked": {
+        "type": "boolean",
+        "description": "Lock the display (default true)."
+       },
+       "layer": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048,
+        "description": "Existing layer for the viewport frame, e.g. a no-plot layer."
+       },
+       "annotationScale": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048,
+        "description": "A scale name from the drawing's list. Default: the entry whose ratio equals the scale, if any."
+       }
+      }
+     },
+     "minItems": 1,
+     "maxItems": 50
+    },
+    "restoreLayout": {
+     "type": "boolean"
+    }
+   }
+  }
+ },
+ {
+  "name": "create_wedge",
+  "module": "SolidTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Create a 3D solid wedge (a box cut diagonally, sloping down along local +X). Args: length (X), width (Y), height (Z); optional center or basePoint, axis, layer, colorIndex, space."
+ },
+ {
+  "name": "create_window",
+  "module": "AcaOpeningTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Create an AEC Window, style it and anchor it into a wall exactly as create_door does. Args: wallHandle, distanceAlongWall | position, style (default Standard window style), width, height, rise, headHeight | sillHeight, measureFrom, measureTo, flipHinge, flipSwing, openPercent, layer. One undo step; rolls back entirely if the anchor fails."
+ },
+ {
+  "name": "create_window_assembly",
+  "module": "AcaAssemblyTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Create a free-standing AEC WindowAssembly (Door/Window Assembly), as one undo step. Args: location [x,y,z] (the assembly's insertion point), style (WindowAssemblyStyle name; Standard when omitted), width (aka length), height, rise (all default to the style's defaults), rotation (degrees about the normal) or rotationRadians, normal [x,y,z] (default [0,0,1]), space, layer, description. NOTE: this places the assembly free-standing. Anchoring it into a wall (AnchorWindowAssemblyToWall) is not implemented - see the class remarks."
+ },
+ {
+  "name": "create_wipeout",
+  "module": "BlockAuthoringTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Add one wipeout (a mask that hides what is drawn below it) in the current space or inside a block definition. Give its boundary as 'points' ([[x,y],...] or [[x,y,bulge],...], closed for you; arcs are cut into chords within 'tolerance', default 1/5000 of its size) or as 'handle' of a closed polyline or circle to take the shape from. Optional: 'block' (a block definition's name; default the current space), 'layer' (default layer 0 with ByBlock properties inside a block, the current layer otherwise), 'order' ('back' or 'front' of everything in that block or space; default leaves it on top of what exists, below what is drawn later). A wipeout only hides what is below it in the STORED draw order: use set_draw_order to place it exactly. Mask one shape at a time, never a whole object. Returns the handle and WIPEOUTFRAME (1 shows and plots mask edges; 2 shows without plotting; 0 hides them). One undo step."
+ },
+ {
+  "name": "delete_entities",
+  "module": "EntityTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Erase entities by handle list. Args: handles [..]. Atomic: a bad handle erases nothing. Returns how many were erased; one undo step, so Ctrl+Z in AutoCAD brings them all back."
+ },
+ {
+  "name": "delete_layout",
+  "module": "LayoutTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Delete a layout tab and everything drawn on it. Model space cannot be deleted, nor the last remaining paper layout. Args: name."
+ },
+ {
+  "name": "delete_opening",
+  "module": "AcaOpeningTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Erase a Door, Window or Opening and its wall anchor cleanly, so the wall closes up. Releases the anchor via Geo.ReleaseAnchor, erases the anchor object if it survives, then erases the opening, with the host wall open for write. Args: handle. One undo step."
+ },
+ {
+  "name": "dismiss_dialog",
+  "module": "EscapeTools",
+  "mutating": true,
+  "undo": "tool-defined",
+  "description": "Cancel the modal dialog that is open in front of AutoCAD, the way Esc or its close box would. While such a dialog is open AutoCAD runs no tool: every other call answers 'blocked_by_dialog' with the dialog's title, and this is the call that clears it. It happens when a command that opens a dialog is typed through send_command or run_lisp (PLOT, LAYER, HATCH, most AutoCAD Architecture commands). It only ever cancels: it never presses OK, Yes or any other button, so whatever the dialog was about to do does not happen, and a question meant for the user stays theirs to answer. A dialog whose Cancel button is disabled is left alone ('dialog_cannot_cancel'). A progress window (a plot or publish job in progress) is not a question: calls behind it simply wait, and it is cancelled only with force:true, which stops that work. Returns 'dialog' (title, className, the labels and buttons a Win32 dialog exposes; null when no dialog was open), 'closed', 'how' ('cancel' or 'close') and 'next', the dialog now in front if cancelling one revealed another (call again for that one). Then use cancel_command if the command itself is still waiting at a prompt. Optional: 'title' (cancel only if the dialog's title contains this text, so the dialog you were told about is the one that closes), 'force', 'timeoutMs' (default 3000, 500 to 15000). To avoid dialogs, use a typed tool, or the command's hyphen form (-PLOT, -LAYER) with FILEDIA 0."
+ },
+ {
+  "name": "edit_slab_openings",
+  "module": "AcaFabricationTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Add polygon holes and/or remove holes by WCS point in an ACA slab. Uses native slab topology and verifies loop-count changes. add loops omit the repeated closing point; normal is the projection direction. At least one edit is required. Requires expectedDocument and a stable operationKey. Identical retries return the stored receipt; changed arguments with the same key fail. Save the drawing to persist receipts.",
+  "schema": {
+   "type": "object",
+   "required": [
+    "expectedDocument",
+    "operationKey",
+    "handle"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "expectedDocument": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "operationKey": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "handle": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "add": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "number",
+        "minimum": -1000000000000,
+        "maximum": 1000000000000
+       },
+       "minItems": 3,
+       "maxItems": 3
+      },
+      "minItems": 3,
+      "maxItems": 256
+     },
+     "minItems": 0,
+     "maxItems": 64
+    },
+    "remove": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "number",
+       "minimum": -1000000000000,
+       "maximum": 1000000000000
+      },
+      "minItems": 3,
+      "maxItems": 3
+     },
+     "minItems": 0,
+     "maxItems": 64
+    },
+    "normal": {
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": -1000000000000,
+      "maximum": 1000000000000
+     },
+     "minItems": 3,
+     "maxItems": 3
+    }
+   }
+  }
+ },
+ {
+  "name": "export_drawing_preview",
+  "module": "WorkflowTools",
+  "mutating": true,
+  "undo": "not-undoable",
+  "description": "Frame model space and export a native PNG, returned as image content as well as a path. Restores the view, visual style, selection and system variables even on failure. Uses the viewport pixel resolution; this is a preview, not a scaled plot (plot_preview is the check for sheets). Every argument is optional: handles (default every visible model-space entity); direction (top, bottom, front, back, left, right, sw-iso, se-iso, ne-iso, nw-iso, or a WCS [x, y, z] vector toward the viewer; default top); visualStyle (default the current one); margin (1 to 5, default 1.15); path (a new .png to keep; default a temp file); inline (default true); expectedDocument (when given, the active drawing must be that saved file; without it any drawing, saved or not, is previewed). Handles always set the framing, but only a 2D wireframe preview shows them alone: AutoCAD exports a selection blank in every other style, so there it exports everything in the framed view ('exported' in the result says which).",
+  "schema": {
+   "type": "object",
+   "required": [],
+   "additionalProperties": false,
+   "properties": {
+    "expectedDocument": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "path": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "handles": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048
+     },
+     "minItems": 1,
+     "maxItems": 5000
+    },
+    "direction": {},
+    "visualStyle": {
+     "type": "string",
+     "enum": [
+      "2dwireframe",
+      "wireframe",
+      "hidden",
+      "realistic",
+      "conceptual",
+      "shaded"
+     ]
+    },
+    "margin": {
+     "type": "number",
+     "minimum": 1,
+     "maximum": 5
+    },
+    "inline": {
+     "type": "boolean"
+    }
+   }
+  }
+ },
+ {
+  "name": "extract_text",
+  "module": "AnnotationTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Harvest every piece of text in the drawing: DBText, MText, block attribute values, attribute definitions, dimension text, MLeader text, feature control frames and table cells. Each item carries handle, kind, layer, owner space/block, raw text, a plain-text version with MText formatting codes stripped, position and height. Args: scope (model|paper|layouts|current|all, default layouts), layer, layers[], kinds[] (DBText|MText|AttributeReference|AttributeDefinition|Dimension|MLeader|FeatureControlFrame|TableCell), contains (case-insensitive substring), includeEmpty, includeXrefs, includeAnonymousBlocks, offset, limit. Returns {items,total,offset,limit,truncated}."
+ },
+ {
+  "name": "extrude_profile",
+  "module": "SolidTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Extrude a closed profile into a 3D solid. Args: handle (one closed curve or an existing REGION) or handles [..] (several curves forming one closed loop); height (ignored when 'pathHandle' is given, which extrudes along that curve instead); optional taperAngle in degrees (default 0), subtractInner (bool: when the curves yield several regions, subtract regions 2..n from region 1 to make a ring), eraseProfile (bool, default false), layer, colorIndex, space."
+ },
+ {
+  "name": "get_block_definition",
+  "module": "BlockTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "The contents of one block definition, addressed by 'name' or 'handle'. Returns the block's metadata, its AttributeDefinitions (tag, prompt, default, constant, invisible) and a paginated list of the entities inside it. Optional: limit, offset."
+ },
+ {
+  "name": "get_current_selection",
+  "module": "LayoutTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Whatever the user has selected in the AutoCAD window right now (the pickfirst set). Args: includeDetails (default true), limit (default 500), offset (default 0)."
+ },
+ {
+  "name": "get_curtain_wall",
+  "module": "AcaAssemblyTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "One AEC CurtainWallLayout in full by handle: baseline, height, grid state and style. Args: handle."
+ },
+ {
+  "name": "get_drawing_properties",
+  "module": "SheetTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Read the drawing's properties (DWGPROPS): title, subject, author, keywords, comments, last saved by, revision number, hyperlink base, and the custom properties that %<\\AcVar CustomDP.Name>% fields show."
+ },
+ {
+  "name": "get_entity",
+  "module": "EntityTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Full property dump for one entity by 'handle', including type-specific geometry: Line start/end/length, Circle centre/radius, Arc angles, LWPolyline vertices, DBText/MText contents, BlockReference name/position/rotation/scale and its attributes."
+ },
+ {
+  "name": "get_layout",
+  "module": "LayoutTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "One layout in full, with its viewports (centre, size, view centre, scale, lock state, frozen layers). Args: name (optional - defaults to the current layout), includeFrozenLayers (default true), resolveMediaName (default false - asks the plot device for the human paper name, which can be slow), limit/offset page the viewports."
+ },
+ {
+  "name": "get_profile_elevations",
+  "module": "CivilTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Read a profile's elevation at stations. Required: 'profile' (a handle, or a name together with 'alignment') and 'stations' ([station,...]). Returns one elevation per station, null outside the profile. Read-only."
+ },
+ {
+  "name": "get_property_sets",
+  "module": "AcaTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every property set attached to an entity: set name, definition name, and each property as name / value / data type / unit. Args: handle."
+ },
+ {
+  "name": "get_railing",
+  "module": "AcaAssemblyTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "One AEC Railing in full by handle: every rail/post/baluster parameter, path geometry and style. Args: handle."
+ },
+ {
+  "name": "get_solid_properties",
+  "module": "SolidTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Full mass properties of one 3D solid, by 'handle': volume, centroid, surface area, bounding box, moments and products of inertia, principal axes and moments, and radii of gyration. Mass properties are reported for a body of unit density."
+ },
+ {
+  "name": "get_space",
+  "module": "AcaSpaceTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "One AEC Space in full by handle: identity and style, Name, Area, Perimeter, BaseVolume and the other volumes, ceiling/floor heights and thicknesses, justification, geometry type, centroid, per-profile calculated areas and perimeters (base/net/usable/gross and more), wall areas, the boundary ring vertices in both ECS and WCS, bounding object and bounding opening handles, surfaces, defects and attached property sets. Args: handle, includeSurfaces (default true), includePropertySets (default true), includeBoundary (default true)."
+ },
+ {
+  "name": "get_stair",
+  "module": "AcaAssemblyTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "One AEC Stair in full by handle: geometry, flight rules, component/body counts, creator shape and style. Args: handle."
+ },
+ {
+  "name": "get_surface_elevations",
+  "module": "CivilTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Read a surface's elevation at points. Required: 'surface' (name or handle) and 'points' ([[x,y],...]). Returns one elevation per point, null where the point is outside the surface. Read-only."
+ },
+ {
+  "name": "get_system_variable",
+  "module": "EscapeTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Read one AutoCAD system variable by name (e.g. CLAYER, OSMODE, DIMSTYLE). Returns the value typed, plus the CLR type AutoCAD stores it as - worth knowing before writing it back. An unknown name is an error; use list_system_variables to probe several names without failing the whole call."
+ },
+ {
+  "name": "get_wall",
+  "module": "AcaTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "One AEC Wall in full, by handle: geometry, justification, cleanup, style and the handles of its openings. Args: handle."
+ },
+ {
+  "name": "get_window_assembly",
+  "module": "AcaAssemblyTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "One AEC WindowAssembly in full by handle: placement, size, grid state and style. Args: handle."
+ },
+ {
+  "name": "insert_block",
+  "module": "BlockTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Insert a block reference. Required: 'name' and 'point' ([x,y] or [x,y,z]). Optional: 'rotation' (radians) or 'rotationDegrees', 'scale' (a number or [x,y,z]) or scaleX/scaleY/scaleZ, 'layer', 'space' ('current' | 'model' | 'paper' | a block name), and 'attributes' as an object of tag -> value. AttributeReferences are created from the definition's AttributeDefinitions. Annotative block definitions: the reference gets exactly one scale context, 'annotationScale' (a scale name such as '1/4\" = 1'-0\"' or a factor such as 48) or else the current CANNOSCALE in model space, 1:1 in paper space, before its attributes are made, and each annotative attribute gets that same scale, so geometry and attributes both come out at plotted size × that scale and show in the same viewports; 'scale' multiplies on top (scale 2 at 1/4\" = 1'-0\" inserts at 96). Inserting into another block definition adds no context. Non-annotative blocks are untouched: to place a plotted-size symbol at a drawing scale, pass 'scale' equal to the factor (48 for 1/4\" = 1'-0\"). Returns the new reference's handle and its actual scaleFactors. One undo step."
+ },
+ {
+  "name": "list_aec_objects",
+  "module": "AcaTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every AutoCAD Architecture object in the drawing, grouped by type, with handle, layer, style and key geometry. Args: scope (model|current|all, default model), type (filter, e.g. Wall), deepScan (bool, opens every entity instead of pre-filtering on class name), limit (default 500), offset."
+ },
+ {
+  "name": "list_alignments",
+  "module": "CivilTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every Civil 3D alignment: name, handle, type, length, start and end station, site, style, layer, how many lines, curves and spirals it is made of, how many profiles it has, and whether it is a data reference. Optional: 'name' (keep alignments whose name contains this text), 'limit' (default 500, max 5000), 'offset'. Returns { alignments, count, total, offset, limit, truncated }. Read-only."
+ },
+ {
+  "name": "list_block_references",
+  "module": "BlockTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every BlockReference (INSERT) in the drawing, optionally filtered by 'blockName'. Per instance: handle, name (the real name - the dynamic block's name, not the anonymous *U variant), position, rotation (radians) and rotationDegrees, scaleFactors, layer, owning block/space, and every AttributeReference as a tag -> value map. Optional: includeAttributes, limit, offset."
+ },
+ {
+  "name": "list_blocks",
+  "module": "BlockTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every block definition (BlockTableRecord) in the active drawing: name, handle, isLayout / isFromExternalReference / isAnonymous / isDynamic, and how many references exist in the drawing (dynamic blocks add their anonymous variants' references). Optional: nameFilter (substring), includeLayouts, includeAnonymous, includeXrefs, limit, offset."
+ },
+ {
+  "name": "list_civil_styles",
+  "module": "CivilTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "The Civil 3D style names available in this drawing, by 'kind': surface, alignment, profile, point, alignmentLabelSet or profileLabelSet (omit for all of them). Styles come from the drawing template; unless told otherwise, the create tools use the drawing's default for new objects of that kind. Read-only."
+ },
+ {
+  "name": "list_cogo_points",
+  "module": "CivilTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Civil 3D COGO points: number, name, easting, northing, elevation, raw and full description, handle. Optional: 'description' (keep points whose raw description contains this text), 'limit' (default 500, max 5000), 'offset'. Returns { items, total, offset, limit, truncated }. Read-only."
+ },
+ {
+  "name": "list_column_grids",
+  "module": "AcaGridStructureTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every AEC column grid with handle, location, rotation, grid type, U/V axis layout (mode, spacing, axis length, offsets and the actual grid-line parameters), node and cell counts, node positions, boundary, and enhanced-grid labelling data when present. Args: scope (model|current|paper|all, default model), includeNodes (default true), deepScan, limit, offset."
+ },
+ {
+  "name": "list_curtain_wall_styles",
+  "module": "AcaAssemblyTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every CurtainWallLayoutStyle in the drawing, with default base height and floor/roof line offsets. Args: limit, offset."
+ },
+ {
+  "name": "list_curtain_wall_unit_styles",
+  "module": "AcaAssemblyTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every CurtainWallUnitStyle in the drawing (the styles used for curtain-wall infills). Args: limit, offset."
+ },
+ {
+  "name": "list_curtain_wall_units",
+  "module": "AcaAssemblyTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every AEC CurtainWallUnit (a curtain-wall unit used as an infill) with length, height and style. Args: scope, limit, offset, deepScan."
+ },
+ {
+  "name": "list_curtain_walls",
+  "module": "AcaAssemblyTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every AEC CurtainWallLayout with length, base height, base-curve type and endpoints, grid cell/edge counts and style. Args: scope, limit, offset, deepScan."
+ },
+ {
+  "name": "list_dimensions",
+  "module": "AnnotationTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every Dimension in scope (aligned, rotated, radial, diametric, arc, angular, ordinate) with its measurement, text override, rendered text, style and defining geometry. Angular measurements are in radians. Args: scope, layer, layers[], includeXrefs, includeAnonymousBlocks, offset, limit. Returns {items,total,offset,limit,truncated}."
+ },
+ {
+  "name": "list_documents",
+  "module": "SessionTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every drawing currently open in this AutoCAD session."
+ },
+ {
+  "name": "list_door_styles",
+  "module": "AcaOpeningTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every AEC DoorStyle in the drawing - name, handle, description, door type, shape, thickness, frame and leaf count - so a caller can pick a valid 'style' for create_door. Args: includeSizes (bool, default false, adds the style's standard size list), limit (default 500), offset."
+ },
+ {
+  "name": "list_doors",
+  "module": "AcaTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every AEC Door. Door derives from OpenFiller/OpeningBase, so width/height/rise come from OpeningBase and frame/leaf from OpenFiller; style adds door type, shape and thickness. Args: scope, limit, offset, deepScan."
+ },
+ {
+  "name": "list_hatches",
+  "module": "AnnotationTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every Hatch and gradient fill in scope: pattern name and type, area (null when AutoCAD refuses to compute it - Hatch.Area throws for non-solid and self-intersecting boundaries), associativity, loop count and placement. Args: scope, layer, layers[], pattern (case-insensitive substring), includeXrefs, includeAnonymousBlocks, offset, limit. Returns {items,total,offset,limit,truncated}."
+ },
+ {
+  "name": "list_layers",
+  "module": "SessionTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "All layers in the active drawing with colour, state and plot settings."
+ },
+ {
+  "name": "list_layout_grids",
+  "module": "AcaGridStructureTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every generic AEC layout host: LayoutGrid2d (excluding column grids, which list_column_grids covers), LayoutGrid3d and LayoutCurve, with their layout mode, spacing, parameters and node positions. Args: scope, type (LayoutGrid2d|LayoutGrid3d|LayoutCurve), includeNodes, deepScan, limit, offset."
+ },
+ {
+  "name": "list_layouts",
+  "module": "LayoutTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every layout tab (including Model) with tab order, plot configuration and entity count. Args: includeModel (default true), includeCounts (default true - set false to skip the per-block entity walk on a very large drawing), limit (default 500), offset (default 0)."
+ },
+ {
+  "name": "list_leaders",
+  "module": "AnnotationTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every MLeader (multileader) and legacy Leader in scope, with its text, style, vertices and - for legacy leaders - the handle of the annotation entity it points at. Args: scope, layer, layers[], includeXrefs, includeAnonymousBlocks, offset, limit. Returns {items,total,offset,limit,truncated}."
+ },
+ {
+  "name": "list_mass_elements",
+  "module": "AcaMassTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every ACA mass element: handle, shape, style, width/depth/height/radius/rise, location, rotation, volume, and the mass group it belongs to. Args: scope (model|current|all, default model), shape (filter), deepScan (bool), membership (bool, default true), limit (default 500), offset."
+ },
+ {
+  "name": "list_mass_groups",
+  "module": "AcaMassTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every ACA mass group: handle, location, volume, node count and each member element with its boolean operation. Args: scope, deepScan, limit (default 500), offset."
+ },
+ {
+  "name": "list_mass_shapes",
+  "module": "AcaMassTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Discovery for the massing tools: every ShapeType a mass element can take, which of them create_mass_element can build, and the mass element styles that exist in this drawing. No arguments."
+ },
+ {
+  "name": "list_materials",
+  "module": "MaterialTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "The render materials in the drawing: name, handle, colour ([r,g,b], or null when the material takes the object's own colour), opacity (1 opaque, 0 clear) and description. ByLayer, ByBlock and Global are always there. Read-only."
+ },
+ {
+  "name": "list_member_node_shapes",
+  "module": "AcaGridStructureTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every MemberNodeShape (the cross-section profiles member styles extrude) with the detail levels each one defines and its 2d extents. Args: limit, offset."
+ },
+ {
+  "name": "list_member_styles",
+  "module": "AcaGridStructureTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every structural MemberStyle in the drawing with its components (name, priority, offsets, material and the node shape at each end). Args: includeComponents (default true), limit (default 500), offset."
+ },
+ {
+  "name": "list_members",
+  "module": "AcaGridStructureTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every structural member with handle, style, member type, geometry (start/end/mid point, length, geometry type), justification, roll, offsets, trim state, node positions and the members connected at each node. Args: scope, memberType (Beam|Column|Brace), includeNodes (default true), deepScan, limit, offset."
+ },
+ {
+  "name": "list_opening_styles",
+  "module": "AcaOpeningTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Plain wall openings have no style dictionary in ACA: they are shaped by OpenShapeType and trimmed by an opening endcap style. This returns the endcap styles as the paged items, plus 'shapeTypes' (the valid 'shape' values for create_opening) and the endcap names ACA itself reports as available. Args: limit (default 500), offset."
+ },
+ {
+  "name": "list_profiles",
+  "module": "CivilTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "The profiles of one alignment ('alignment': name or handle) or of every alignment: name, handle, type (existing ground, finished ground and so on), alignment, start and end station, length, minimum and maximum elevation, style. Optional: 'name' (keep profiles whose name contains this text), 'limit' (default 500, max 5000), 'offset'. Returns { profiles, count, total, offset, limit, truncated }. Read-only."
+ },
+ {
+  "name": "list_property_set_definitions",
+  "module": "AcaTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every PropertySetDefinition in the drawing with its property definitions. Args: includeProperties (default true), limit, offset."
+ },
+ {
+  "name": "list_railing_styles",
+  "module": "AcaAssemblyTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every RailingStyle with guardrail/handrail/bottomrail heights, post and baluster settings. Args: limit, offset."
+ },
+ {
+  "name": "list_railings",
+  "module": "AcaAssemblyTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every AEC Railing with rail heights, post and baluster counts, path length and style. Args: scope, limit, offset, deepScan."
+ },
+ {
+  "name": "list_roof_slab_styles",
+  "module": "AcaSlabRoofTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every RoofSlabStyle in the drawing (RoofSlabStyle derives from SlabStyle, so the same fields are reported). Args: limit (default 500), offset."
+ },
+ {
+  "name": "list_roofs",
+  "module": "AcaSlabRoofTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every AEC Roof with slope, rise/run, plate heights, overhang, thickness, edge shape, body/line counts and its roof profile's area and perimeter. Args: scope, deepScan, limit (default 500), offset."
+ },
+ {
+  "name": "list_schedule_tables",
+  "module": "AcaTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every ScheduleTable entity with title, size, style, update state and selection count. Args: scope, includeData (default false, returns cell text), limit, offset."
+ },
+ {
+  "name": "list_slab_styles",
+  "module": "AcaSlabRoofTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every SlabStyle in the drawing with its default thickness, slope and offsets, the components it is built from, and its default edge styles. Args: limit (default 500), offset."
+ },
+ {
+  "name": "list_slabs",
+  "module": "AcaSlabRoofTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every AEC Slab and RoofSlab with style, thickness, areas, perimeter, elevation, slope, offsets and edge offsets. Args: type (slab|roofSlab|all, default all), scope (model|current|all, default model), deepScan (opens every entity instead of pre-filtering on class name), limit (default 500), offset."
+ },
+ {
+  "name": "list_solids",
+  "module": "SolidTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every 3D solid in the drawing with handle, layer, colour, volume and bounding box. Args: space (model|paper|current|all, default model), layer (filter), limit (default 500, max 5000), offset. Returns { items, total, offset, limit, truncated }."
+ },
+ {
+  "name": "list_space_styles",
+  "module": "AcaSpaceTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every AEC SpaceStyle in the drawing: name, description, keynote, target/min/max area, length and width, ceiling height, category and the net/usable/gross offsets. Args: includeDetail (default true), limit (default 500), offset."
+ },
+ {
+  "name": "list_spaces",
+  "module": "AcaTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every AEC Space with name, area, volumes, ceiling height, floor thickness, length/width and style. Args: scope, limit, offset, deepScan."
+ },
+ {
+  "name": "list_spaces_detailed",
+  "module": "AcaSpaceTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Richer than list_spaces: every AEC Space with its style, name, all computed areas and perimeters per SpaceProfileType, volumes, heights, centroid, boundary/opening handles and every attached property set with live values. Args: scope (model|current|all, default model), deepScan, includePropertySets (default true), includeAllProfiles (default false - base/net/usable/gross only), includeSurfaces (default false), nameFilter (case-insensitive substring on Name), styleFilter (exact style name), limit (default 500), offset."
+ },
+ {
+  "name": "list_stair_styles",
+  "module": "AcaAssemblyTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every StairStyle with its rise/tread rule limits, landing and riser settings. Args: limit, offset."
+ },
+ {
+  "name": "list_stairs",
+  "module": "AcaAssemblyTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every AEC Stair with width, tread count, calculated rise-and-tread, justification, flight limits, validity and style. Args: scope, limit, offset, deepScan."
+ },
+ {
+  "name": "list_surfaces",
+  "module": "CivilTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every Civil 3D surface: name, handle, type (TinSurface, GridSurface, a volume surface), style, layer, whether it is a data reference, point count, minimum, maximum and mean elevation, and for a TIN its triangle count and 2D and 3D area. Optional: 'name' (keep surfaces whose name contains this text), 'limit' (default 500, max 5000), 'offset'. Returns { surfaces, count, total, offset, limit, truncated }. Read-only."
+ },
+ {
+  "name": "list_system_variables",
+  "module": "EscapeTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Read many system variables in one round trip. Pass 'names' (an array of names); omit it for a default snapshot of the variables that describe the drawing's current state - units, current layer and styles, model vs paper space, snap and osnap settings. Unknown names come back marked known:false instead of failing the call. Paginated: 'limit' (default 500) and 'offset'."
+ },
+ {
+  "name": "list_tables",
+  "module": "AnnotationTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every Table in scope with its full cell contents as a 2D array (rows of columns), plain-text by default. Args: scope, layer, layers[], includeRaw (also return unstripped cell text), maxCells (per table, default 2000), includeXrefs, includeAnonymousBlocks, offset, limit. Returns {items,total,offset,limit,truncated}."
+ },
+ {
+  "name": "list_vehicle_tracking_objects",
+  "module": "VehicleTrackingTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "The Vehicle Tracking objects in a space: handle, class, layer and extents of each swept path, parking row, junction or other object it drew. Optional: 'space' (model, the default, or current), 'limit' (default 200, max 2000). They are custom objects: read them here, select or move them like any entity, and edit them with Vehicle Tracking's own commands. Read-only."
+ },
+ {
+  "name": "list_viewports",
+  "module": "LayoutTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every paper space Viewport entity across all layouts. Args: layout (optional name filter), includeFrozenLayers (default false), limit (default 500), offset (default 0)."
+ },
+ {
+  "name": "list_walls",
+  "module": "AcaTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every AEC Wall with length, width, base height, endpoints, radius, justification, cleanup group, style and face areas. Args: scope, limit, offset, deepScan."
+ },
+ {
+  "name": "list_window_assemblies",
+  "module": "AcaAssemblyTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every AEC WindowAssembly (Door/Window Assembly) with length, height, rise, anchoring, grid cell/edge counts and style. Args: scope (model|current|all, default model), limit (default 500), offset, deepScan."
+ },
+ {
+  "name": "list_window_assembly_styles",
+  "module": "AcaAssemblyTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every WindowAssemblyStyle (ACA Door/Window Assembly style) in the drawing, with its default width/height/rise and opening shape. Args: limit (default 500), offset."
+ },
+ {
+  "name": "list_window_styles",
+  "module": "AcaOpeningTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every AEC WindowStyle in the drawing - name, handle, description, window type, shape, frame and sash - so a caller can pick a valid 'style' for create_window. Args: includeSizes (bool, default false), limit (default 500), offset."
+ },
+ {
+  "name": "list_windows",
+  "module": "AcaTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Every AEC Window, same OpenFiller/OpeningBase geometry as doors plus corner-window state and window style (type, shape, sash, glass). Args: scope, limit, offset, deepScan."
+ },
+ {
+  "name": "list_xrefs",
+  "module": "BlockTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "External references attached to the active drawing: name, saved path, resolved file, xref status, resolved/unloaded/nested flags, overlay vs attach, and how many times each is inserted. Optional: limit, offset."
+ },
+ {
+  "name": "loft_profiles",
+  "module": "SolidTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Loft a 3D solid through two or more cross-section curves. Args: handles [..] (the cross sections, in order); optional guideHandles [..], pathHandle, ruled (bool), closed (bool), simplify (bool), noTwist (bool), normal (none|first|last|ends|all|draft), draftStart / draftEnd in degrees, draftStartMagnitude / draftEndMagnitude, eraseProfiles (bool), layer, colorIndex, space."
+ },
+ {
+  "name": "modify_entity",
+  "module": "EntityTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Change one entity by 'handle': layer, colorIndex (0=ByBlock, 256=ByLayer, 257=None), linetype, linetypeScale, visible, and 'text' for DBText/MText/attributes. Only the arguments you supply are touched. Entities on locked layers are opened anyway."
+ },
+ {
+  "name": "move_entities",
+  "module": "EntityTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Move entities by handle list. Args: handles [..], and either displacement [dx,dy(,dz)] or a base point pair from [x,y(,z)] + to [x,y(,z)]. One undo step; a bad handle aborts the lot."
+ },
+ {
+  "name": "plot_layouts_to_pdf",
+  "module": "PlotTools",
+  "mutating": true,
+  "undo": "not-undoable",
+  "description": "Plot layouts to PDF using each layout's own page setup (set it with set_page_setup): one PDF per sheet and/or one combined multi-page set. Every layout must use a PDF plot device (\"DWG To PDF.pc3\" or an \"AutoCAD PDF (...).pc3\"); a combined set needs the same device on every sheet. Runs in the foreground (BACKGROUNDPLOT is 0 for the call and then restored), makes each layout current while it plots, and switches back to the starting layout at the end. Args: layouts (names, in sheet order; default every paper layout in tab order); outputDirectory (existing folder, for per-sheet PDFs); fileNamePattern (default \"{layout}\"; tokens {layout}, {index}, {tab}, {drawing}; \".pdf\" is added); perSheet (default true); combinedPath (full path of a combined PDF, optional); overwrite (default false: an existing file is an error before anything plots). Returns each file written with its size. Files cannot be un-written with Ctrl+Z.",
+  "schema": {
+   "type": "object",
+   "required": [],
+   "additionalProperties": false,
+   "properties": {
+    "layouts": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048
+     },
+     "minItems": 1,
+     "maxItems": 500
+    },
+    "outputDirectory": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "fileNamePattern": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "perSheet": {
+     "type": "boolean"
+    },
+    "combinedPath": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "overwrite": {
+     "type": "boolean"
+    }
+   }
+  }
+ },
+ {
+  "name": "plot_preview",
+  "module": "PlotTools",
+  "mutating": true,
+  "undo": "not-undoable",
+  "description": "Plot a layout, or a window of it, and return a PNG - with plot styles and lineweights, unlike export_drawing_preview. The best visual check of a sheet: it shows collisions, runaway leaders and wrong rotations exactly as they will print. Without a window it plots the layout through its own page setup (switched to a PDF device if it has none), so the image is the sheet as it will plot; with a window it plots that area (the layout's own coordinates: model units for Model, paper units for a sheet) at the given scale - default 1:1 on a sheet, fit for Model. Args: layout (default current); window [minX, minY, maxX, maxY]; scale (window plots only); crop [minX, minY, maxX, maxY] as fractions 0..1 of the plotted area, origin bottom-left; width and/or height in pixels (the image keeps its aspect and fits inside both; default width 1600, at most 12000 a side); plotStyleTable (default the layout's own); lineweights (default the layout's own); path (a new .png to keep; default a temp file); inline (default true: the PNG comes back as image content as well as a path); keepPdf (default false). The drawing is not changed: the layout and BACKGROUNDPLOT are restored. Writes files, which Ctrl+Z cannot remove.",
+  "schema": {
+   "type": "object",
+   "required": [],
+   "additionalProperties": false,
+   "properties": {
+    "layout": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "window": {
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": -1000000000000,
+      "maximum": 1000000000000
+     },
+     "minItems": 4,
+     "maxItems": 4
+    },
+    "scale": {},
+    "crop": {
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     },
+     "minItems": 4,
+     "maxItems": 4
+    },
+    "width": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 12000
+    },
+    "height": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 12000
+    },
+    "plotStyleTable": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "lineweights": {
+     "type": "boolean"
+    },
+    "path": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "inline": {
+     "type": "boolean"
+    },
+    "keepPdf": {
+     "type": "boolean"
+    }
+   }
+  }
+ },
+ {
+  "name": "query_entities",
+  "module": "EntityTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Entities in the drawing, filtered by layer(s) ('layer' or 'layers'), DXF type(s) ('type' or 'types': LINE, LWPOLYLINE, CIRCLE, ARC, TEXT, MTEXT, INSERT, POINT, ...) and 'space' (model|paper|current|all, default model). Paginated with 'limit' (default 500, max 5000) and 'offset'; returns { items, total, offset, limit, truncated }."
+ },
+ {
+  "name": "read_pdf_page",
+  "module": "DraftingTools",
+  "mutating": true,
+  "undo": "tool-defined",
+  "description": "Read the vector content of one PDF page, so lengths and angles come from the drawing's geometry instead of a measured picture. Imports the page with -PDFIMPORT at the origin of the active model space, reads what arrived, and undoes the import back to its own UNDO mark, so the drawing is left as it was (undo must be on). Text comes back only where the PDF used real fonts; lettering drawn with SHX fonts arrives as linework, which 'lettering' then says. Coordinates are in the imported units, measured from the page's lower-left corner; 'page' gives its size in inches. Args: path (a PDF), page (default 1); optional window [minX, minY, maxX, maxY] (only return linework inside it), minLength (skip shorter segments, e.g. glyph strokes), maxSegments (default 2000), maxTexts (default 2000), includeImages (default false; raster images are written to a temp folder that is deleted).",
+  "schema": {
+   "type": "object",
+   "required": [
+    "path"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "path": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "page": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100000
+    },
+    "window": {
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": -1000000000000,
+      "maximum": 1000000000000
+     },
+     "minItems": 4,
+     "maxItems": 4
+    },
+    "minLength": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1000000000000
+    },
+    "maxSegments": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 100000
+    },
+    "maxTexts": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 100000
+    },
+    "includeImages": {
+     "type": "boolean"
+    }
+   }
+  }
+ },
+ {
+  "name": "refresh_section",
+  "module": "AcaSectionTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Bring existing 2D sections and elevations up to date with the model, in place and without a dialog: each AEC_2D_SECTION keeps its handle, position, layer, style and any edits made to its linework. Use this, not the Regenerate command (2DSECTIONRESULTUPDATE), which opens the Generate Section/Elevation dialog and stops every tool until it is closed. Optional 'handles': 2D results, or section and elevation lines (every result of that line); omit to refresh every result in 'space' (model|current, default model). Each is regenerated from what its line sees now, chosen the way create_elevation chooses: every AEC object, 3D solid and block, so objects added since appear and erased ones go, while plain linework, text and dimensions inside the line's box stay out (AutoCAD Architecture's own Refresh draws those into the result). 'include' (handles) generates from exactly those objects instead; 'includeSpaces' (default false) and 'excludeLayers' work as in create_elevation. Returns, per result, its line, the extents before and after, whether they changed, and how many model objects it now shows; results whose line was erased are listed under 'skipped', and objects that could not be kept out under 'couldNotHide'. One undo step."
+ },
+ {
+  "name": "regen",
+  "module": "EscapeTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Force a regeneration of the current viewport (REGEN) and refresh the screen. Use it after a change AutoCAD has not redrawn - annotation scales, edited styles, or anything altered through run_lisp. For REGENALL across every viewport, use send_command with _.REGENALL."
+ },
+ {
+  "name": "remove_from_mass_group",
+  "module": "AcaMassTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Detach mass elements from a mass group. Args: handle (mass group), elements (array of handles), all (bool - remove every node instead). Reports per element."
+ },
+ {
+  "name": "remove_property_set",
+  "module": "AcaTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Detach a property set definition from an entity. Args: handle, definition."
+ },
+ {
+  "name": "revolve_profile",
+  "module": "SolidTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Revolve a closed profile around an axis into a 3D solid. Args: handle or handles (as extrude_profile); axisPoint [x,y,z]; axis direction as either axisDirection [x,y,z] or axisEnd [x,y,z] (a second point on the axis); optional angle in degrees (default 360) or angleRadians, subtractInner, eraseProfile, layer, colorIndex, space."
+ },
+ {
+  "name": "rotate_entities",
+  "module": "EntityTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Rotate entities about a base point. Args: handles [..], basePoint [x,y(,z)], angle in DEGREES (or angleRadians); optional axis [x,y,z] vector, default Z."
+ },
+ {
+  "name": "scale_entities",
+  "module": "EntityTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Scale entities uniformly about a base point. Args: handles [..], basePoint [x,y(,z)], factor."
+ },
+ {
+  "name": "select_entities",
+  "module": "LayoutTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Run AutoCAD's own selection engine (ssget \"X\") over the whole drawing and return the matching handles - far faster than walking a block. Args: types (DXF names, e.g. [\"LINE\",\"LWPOLYLINE\"], wildcards allowed), layers (names, wildcards allowed), colors (ACI indices, OR-ed), layout (name; 'Model' for model space), blocks (block names for INSERTs), filter (raw DXF pairs as [[code, value], ...] merged in last), includeDetails (default true - opens each returned entity for layer/colour), limit (default 500), offset (default 0). Frozen and off layers are included."
+ },
+ {
+  "name": "set_block_attributes",
+  "module": "BlockTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Set attribute values on one existing block reference. Required: 'handle' (the BlockReference) and 'attributes' as an object of tag -> value (tags match case-insensitively). Reports what was updated, what was skipped as constant, and which requested tags this reference does not have. One undo step."
+ },
+ {
+  "name": "set_current_layout",
+  "module": "LayoutTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Switch the active layout tab by name ('Model' for model space). Args: name."
+ },
+ {
+  "name": "set_draw_order",
+  "module": "BlockAuthoringTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Store the draw order of entities, in model space, a layout or a block definition. The order entities were created in is not stored, so a mask that looks right in the session can stop hiding after the drawing is reopened or the block is edited; this writes the order into the drawing. Required: 'handles' (all in the same block or space) and 'order': 'front', 'back', 'above' or 'below' (with 'reference', the handle to go above or below), or 'sequence' (the handles ARE the order, back to front; entities not listed keep their places around them). Returns the owner and the resulting order, back to front. One undo step."
+ },
+ {
+  "name": "set_drawing_properties",
+  "module": "SheetTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Set the drawing's properties (DWGPROPS). Title-block text like %<\\AcSm Sheet.Number>% or %<\\AecPr \"ProjectName\">% shows #### without a sheet set or ACA project; custom properties set here plus set_field_text with %<\\AcVar CustomDP.ProjectName>% fields work in any drawing. Args: title, subject, author, keywords, comments, lastSavedBy, revisionNumber, hyperlinkBase (strings); clear (names of those to empty); custom ({name: value} to add or overwrite); removeCustom (names); updateFields (default true: re-evaluate the drawing's fields so title blocks show the new values). Returns the properties before and after.",
+  "schema": {
+   "type": "object",
+   "required": [],
+   "additionalProperties": false,
+   "properties": {
+    "title": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "subject": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "author": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "keywords": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "comments": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "lastSavedBy": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "revisionNumber": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "hyperlinkBase": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "clear": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "enum": [
+       "title",
+       "subject",
+       "author",
+       "keywords",
+       "comments",
+       "lastSavedBy",
+       "revisionNumber",
+       "hyperlinkBase"
+      ]
+     },
+     "minItems": 1,
+     "maxItems": 8
+    },
+    "custom": {
+     "type": "object"
+    },
+    "removeCustom": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048
+     },
+     "minItems": 1,
+     "maxItems": 1000
+    },
+    "updateFields": {
+     "type": "boolean"
+    }
+   }
+  }
+ },
+ {
+  "name": "set_field_text",
+  "module": "SheetTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Replace the contents of MText, single-line text or attributes with a field expression and evaluate it - how title blocks get live values. The expression is ordinary text with field codes in it, e.g. \"%<\\AcVar CustomDP.ProjectName>%\" (a custom drawing property, see set_drawing_properties), \"SHEET %<\\AcVar CustomDP.SheetNo>%\", or MText formatting around several fields. Any field already on the object is removed first. Args: handle and field, or items: [{handle, field}] to set many in one commit. Returns each object's evaluated text and evaluation status; #### in the text or a status other than Success means the field could not be resolved.",
+  "schema": {
+   "type": "object",
+   "required": [],
+   "additionalProperties": false,
+   "properties": {
+    "handle": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "field": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 16384
+    },
+    "items": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "handle",
+       "field"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "handle": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
+       },
+       "field": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 16384
+       }
+      }
+     },
+     "minItems": 1,
+     "maxItems": 1000
+    }
+   }
+  }
+ },
+ {
+  "name": "set_mass_element_properties",
+  "module": "AcaMassTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Change a mass element in place, as one undoable step. Args: handle, plus any of shape (re-shapes via ChangeTo), profile (alone, swaps the profile of an Extrusion or Revolution), width, depth, height, radius, rise, deviation, rotation (degrees) or rotationRadians, position [x,y,z], normal, style, layer, description, subType. Returns what changed and what ACA refused."
+ },
+ {
+  "name": "set_material",
+  "module": "MaterialTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Assign a render material to entities. Required: 'handles' and 'material' (a name from list_materials; ByLayer, ByBlock or Global to clear an assignment). Assign after the last boolean_solids on a solid, then check: a solid rebuilt by a boolean can come back as ByLayer. Returns how many were changed. One undo step."
+ },
+ {
+  "name": "set_member_properties",
+  "module": "AcaGridStructureTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Change a structural member in place, by handle. Any of: 'style' (member style name), 'memberType' (Beam|Column|Brace), 'justification', 'roll' (degrees) or 'rollRadians', 'startOffset', 'endOffset', 'autoTrim' (yes|no|byStyle), 'justificationComponents' (HighestPriority|JustifyAll), 'justificationOverall' (Maximum|EachNode), 'layer'. Returns the properties that actually changed. One undo step."
+ },
+ {
+  "name": "set_opening_size",
+  "module": "AcaOpeningTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Resize an existing Door, Window or Opening by handle. Args: handle, width, height, rise, headHeight, sillHeight, openPercent (doors/windows), leafWidth (doors/windows). Frame width and depth are style properties and cannot be set on the instance. Returns before and after values. The host wall is opened for write so ACA re-cuts it. One undo step."
+ },
+ {
+  "name": "set_page_setup",
+  "module": "SheetTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Set the plot configuration (page setup) of one or more layouts - what plot_layouts_to_pdf uses. Only the arguments you pass change; the reply shows each layout's settings before and after. Templates often carry surprises (an Arch D setup with a 90 degree rotation and an offset origin), so read 'before' and pass rotation and centered/origin explicitly. Args: layout or layouts; plotter (e.g. \"DWG To PDF.pc3\"; the reply to a bad name lists the devices); media (canonical name such as \"ARCH_full_bleed_D_(36.00_x_24.00_Inches)\" or its display name; a bad name lists close matches); plotArea (layout for a sheet; limits for Model; extents | display | window | view); window [minX, minY, maxX, maxY] in the layout's own coordinates; viewName; scale (\"fit\", \"1:1\", \"1:48\", \"1/4\\\" = 1'-0\\\"\" or a factor); paperUnits (inches | millimeters | pixels); rotation (0, 90, 180, 270); centered, or origin [x, y]; plotStyleTable (\"monochrome.ctb\", or \"none\"); plotWithPlotStyles; printLineweights; scaleLineweights. All layouts change in one commit, or none do.",
+  "schema": {
+   "type": "object",
+   "required": [],
+   "additionalProperties": false,
+   "properties": {
+    "layout": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "layouts": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048
+     },
+     "minItems": 1,
+     "maxItems": 500
+    },
+    "plotter": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "media": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "plotArea": {
+     "type": "string",
+     "enum": [
+      "layout",
+      "limits",
+      "extents",
+      "display",
+      "window",
+      "view"
+     ]
+    },
+    "window": {
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": -1000000000000,
+      "maximum": 1000000000000
+     },
+     "minItems": 4,
+     "maxItems": 4
+    },
+    "viewName": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "scale": {},
+    "paperUnits": {
+     "type": "string",
+     "enum": [
+      "inches",
+      "millimeters",
+      "pixels"
+     ]
+    },
+    "rotation": {
+     "type": "integer",
+     "enum": [
+      0,
+      90,
+      180,
+      270
+     ]
+    },
+    "centered": {
+     "type": "boolean"
+    },
+    "origin": {
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": -1000000000000,
+      "maximum": 1000000000000
+     },
+     "minItems": 2,
+     "maxItems": 2
+    },
+    "plotStyleTable": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "plotWithPlotStyles": {
+     "type": "boolean"
+    },
+    "printLineweights": {
+     "type": "boolean"
+    },
+    "scaleLineweights": {
+     "type": "boolean"
+    }
+   }
+  }
+ },
+ {
+  "name": "set_property_value",
+  "module": "AcaTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Write one property-set value on an entity, as a single undoable step. Args: handle, set (property set definition name), property, value."
+ },
+ {
+  "name": "set_slab_properties",
+  "module": "AcaSlabRoofTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Edit an existing Slab or RoofSlab by handle, as one undoable step. Args: handle, plus any of thickness (BaseThickness), style (name, resolved against the slab or roof-slab style dictionary to match the object), elevation (world Z of the insertion point), verticalOffset, horizontalOffset, slope (radians) or slopeDegrees, pivotPoint, layer, description. Returns before/after and the list of properties that changed. Rolled back if the edit leaves the slab invalid."
+ },
+ {
+  "name": "set_space_properties",
+  "module": "AcaSpaceTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Edit one AEC Space by handle, as one undoable step. Args: handle plus any of name, description, style (SpaceStyle name), ceilingHeight, floorThickness, ceilingThickness, overallHeight, spaceAboveCeiling, spaceBelowFloor, surfaceHeightDefault, calculationPlane1Height, calculationPlane2Height, justification, geometryType, boundaryOffsetType (ByStyle|ByRule|Manual), drawHatch, associative. Every field is optional; the result reports the old and new value of each one actually changed. Length and Width are read-only in the ACA API and cannot be set here."
+ },
+ {
+  "name": "set_system_variable",
+  "module": "EscapeTools",
+  "mutating": true,
+  "undo": "not-undoable",
+  "description": "Write one AutoCAD system variable. 'value' may be a string, number, boolean or [x,y(,z)] point; it is coerced to whatever CLR type the variable currently holds (booleans become 1/0 for numeric variables), so you do not have to guess between short, int, real and string. Read-only variables are refused by AutoCAD and that error is surfaced verbatim. Returns the previous and the new value. System variables are not on the undo stack - this cannot be taken back with Ctrl+Z. A small set of security-relevant variables (SECURELOAD, TRUSTEDPATHS and similar) is refused here, because they govern what AutoCAD will load and they persist in the user profile long after this session ends."
+ },
+ {
+  "name": "slice_solid",
+  "module": "SolidTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Slice a 3D solid with an infinite plane. Args: handle; origin [x,y,z] (a point on the plane; 'point' is accepted too); normal [x,y,z] (the plane normal - the half the normal points at is the half that is KEPT); optional keepBoth (bool, default false) which appends the discarded half as a second solid with the original's properties."
+ },
+ {
+  "name": "sweep_profile",
+  "module": "SolidTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Sweep a profile along a path curve into a 3D solid. Args: profileHandle (a closed curve or a REGION), pathHandle (any curve); optional align (none|path|translateProfile|translatePath, default none), basePoint [x,y,z] (default: the path's start point), bank (bool, default true), twistAngle / draftAngle in degrees, scaleFactor, eraseProfile, erasePath, layer, colorIndex, space."
+ },
+ {
+  "name": "tag_space",
+  "module": "AcaSpaceTools",
+  "mutating": true,
+  "undo": "single-step",
+  "description": "Tag a space with a room tag anchored to it, so the tag reads the space's name and number and moves with it, as one undoable step. The tag is centred on the space's centroid and sized for the annotation scale. Args: space (handle); optional tag (multi-view block definition, default Aec8_Room_Tag, which the ACA templates include), offset [dx, dy] from the centroid, annotationScale (a scale name such as 1/4\" = 1'-0\" or a factor; default the current CANNOSCALE), layer (default the current layer)."
+ },
+ {
+  "name": "validate_model",
+  "module": "WorkflowTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Read entity types, layers, styles, extents and native body volumes. entities: handles as strings, or objects {handle, type, layer, style, minimumVolume} whose expectations are checked; leave it out to inventory every top-level model-space entity (at most 2000) with counts by type and layer. expectedDocument is optional: when given, the active drawing must be that saved file. Optional WCS point probes test ACA mass/slab bodies in entity coordinates. Optional axis clearances use WCS bounding boxes only, not exact collision detection. Optional openings {depth} (ACA) checks every door, window and opening for casework, furniture, mass elements, solids and blocks in the space in front of and behind it: the opening's width, from its sill to its head, through the wall and 'depth' beyond on both sides (default 24 in, 2 ft or 600 mm by INSUNITS). Objects with plan-only extents are tested in plan and marked planOnly. A failed or unsupported check never counts as passed.",
+  "schema": {
+   "type": "object",
+   "required": [],
+   "additionalProperties": false,
+   "properties": {
+    "expectedDocument": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    },
+    "entities": {
+     "type": "array",
+     "items": {},
+     "minItems": 1,
+     "maxItems": 5000
+    },
+    "probes": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "handle",
+       "point",
+       "inside"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "handle": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
+       },
+       "point": {
+        "type": "array",
+        "items": {
+         "type": "number",
+         "minimum": -1000000000000,
+         "maximum": 1000000000000
+        },
+        "minItems": 3,
+        "maxItems": 3
+       },
+       "inside": {
+        "type": "boolean"
+       }
+      }
+     },
+     "minItems": 0,
+     "maxItems": 5000
+    },
+    "clearances": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "first",
+       "second",
+       "axis",
+       "minimum"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "first": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
+       },
+       "second": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
+       },
+       "axis": {
+        "type": "string",
+        "enum": [
+         "x",
+         "y",
+         "z"
+        ]
+       },
+       "minimum": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1000000000000
+       }
+      }
+     },
+     "minItems": 0,
+     "maxItems": 5000
+    },
+    "openings": {
+     "type": "object",
+     "required": [],
+     "additionalProperties": false,
+     "properties": {
+      "depth": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1000000000000
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "vehicle_tracking_status",
+  "module": "VehicleTrackingTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Whether Autodesk Vehicle Tracking is installed for this product and loaded in this session, the commands it registers (global names: type one with a leading underscore), and how many of its objects (swept paths, parking rows, junctions and roundabouts, airport stands) a space holds, by class. Optional 'space': model (the default) or current. Vehicle Tracking has no programming interface: its objects are made with its own commands, which ask for picks on screen and open dialogs, so leave those to the user and prepare the geometry they need (kerb lines, lane edges, parking outlines) with the drawing tools. A Vehicle Tracking command typed through send_command that opens a dialog answers blocked_by_dialog; clear it with dismiss_dialog. Read-only."
+ },
+ {
+  "name": "zoom_extents",
+  "module": "EscapeTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Zoom the current viewport to the drawing extents - the equivalent of ZOOM Extents, done through the view API rather than a command so it works from any context. Uses paper-space extents when a layout is active and the paper viewport is current. 'margin' (default 1.0) multiplies the fitted window. EXTMIN/EXTMAX only ever grow as objects are added, so after big deletions they can over-report; pass recomputeExtents:true to have AutoCAD recompute them first - that writes new extents into the drawing header and marks the drawing modified."
+ },
+ {
+  "name": "zoom_to_entities",
+  "module": "EscapeTools",
+  "mutating": false,
+  "undo": "none",
+  "description": "Zoom the current viewport to fit the given entity handles - the way to show a user what a tool just found or changed. Handles that do not exist, and objects with no geometry (empty text, some non-graphical objects), are reported back rather than failing the call. 'margin' (default 1.1) leaves breathing room around the result; a single point-like entity recentres the view at the current scale."
+ }
+]

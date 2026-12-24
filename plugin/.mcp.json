@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "autocad": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "${AUTOCAD_MCP_SOURCE:-autocad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/autocad-civil3d-mcp@v0.0.0}",
+        "autocad-mcp"
+      ],
+      "env": {
+        "DISCOVERY_MODE": "${AUTOCAD_MCP_DISCOVERY:-search}"
+      }
+    }
+  }
+}
