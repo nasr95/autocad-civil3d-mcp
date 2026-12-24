@@ -259,6 +259,7 @@ claude plugin install autocad-civil3d-mcp@autocad-civil3d
 - الاسم: محمد محمود نصرالله
 - البريد: nasrallah1995@outlook.com
 - الحساب على GitHub: [nasr95](https://github.com/nasr95)
+- LinkedIn: [nasr95](https://www.linkedin.com/in/nasr95/)
 
 الأداة مجانية ومتاحة للجميع، وتفاصيل الرخص في ملف [NOTICE](NOTICE). ولا علاقة لها بشركة Autodesk.
 
@@ -425,5 +426,6 @@ This project is built on [AutoCAD MCP Pro](https://github.com/U-C4N/Autocad-MCP)
 - Name: Mohamed Mahmoud Nasrallah
 - Email: nasrallah1995@outlook.com
 - GitHub: [nasr95](https://github.com/nasr95)
+- LinkedIn: [nasr95](https://www.linkedin.com/in/nasr95/)
 
 The tool is free for everyone. It is not affiliated with Autodesk.
