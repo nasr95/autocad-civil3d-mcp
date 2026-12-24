@@ -16,6 +16,12 @@
 
 > **توضيح للأمانة:** لم تُبنَ هذه الأداة من الصفر. تم بناؤها وفقًا لأدوات وخوادم MCP موجودة أصلًا ومفتوحة المصدر، وهي [AutoCAD MCP Pro](https://github.com/U-C4N/Autocad-MCP) و[Civil 3D MCP](https://github.com/ctrlxbruce/Autocad-Civil3D-MCP) و[Nodal.AcadMcp](https://github.com/ed-fos/autocad-mcp). وعملنا فيها هو المقارنة بينها ودمجها في أداة واحدة، والبحث بالعربية، وتوحيد الحماية والتركيب.
 
+## تجربة حقيقية داخل Civil 3D 2027
+
+[![تجربة حقيقية: من طلب مكتوب إلى تقسيم أرض وحساب حفر وردم](docs/assets/demo.gif)](https://github.com/nasr95/autocad-civil3d-mcp/releases/download/v0.0.0/demo-civil3d-2027.mp4)
+
+طلب مكتوب نفذه Claude Opus من خلال الأداة على أرض تدريبية: 10 قطع مساحة كل منها 720 م²، وسطح أرض طبيعية وسطح تصميم، ثم الحفر 5,434.27 م³ والردم 1,848.67 م³. الأرقام مقروءة من الرسم ومطابقة لحساب مستقل. التنفيذ من أول أمر إلى الحفظ أخذ 53 ثانية، وسرعة العرض معدلة للشرح. [الفيديو كاملًا](https://github.com/nasr95/autocad-civil3d-mcp/releases/download/v0.0.0/demo-civil3d-2027.mp4).
+
 **الإصدار: ألفا 0.0، وهو أول نشر للأداة.** الرجاء تجربته على نسخة من الرسم وليس على الملف الأصلي، حتى تكتمل اختبارات الأداة تمامًا.
 
 </div>
@@ -33,6 +39,8 @@ An MCP is only a helping tool for every engineer, planner and CAD user. It makes
 Merged and developed by the servant of Allah **Mohamed Mahmoud Nasrallah** ([nasr95](https://github.com/nasr95)), by the grace and generosity of Allah.
 
 > **Please note:** this tool was not built from zero. It is built on existing open source MCP servers: [AutoCAD MCP Pro](https://github.com/U-C4N/Autocad-MCP), [Civil 3D MCP](https://github.com/ctrlxbruce/Autocad-Civil3D-MCP) and [Nodal.AcadMcp](https://github.com/ed-fos/autocad-mcp). Our work is comparing them, merging them into one tool, adding the Arabic search, and unifying the safety rules and the installation.
+
+**Real run in Civil 3D 2027.** The animation above is one written request carried out by Claude Opus through this tool on a training site: 10 plots of 720 m² each, an existing and a design surface, then 5,434.27 m³ of cut and 1,848.67 m³ of fill. The figures are read from the drawing and match a separate calculation. The run took 53 seconds from the first command to the save, and the playback speed is adjusted for the explanation. [Full video](https://github.com/nasr95/autocad-civil3d-mcp/releases/download/v0.0.0/demo-civil3d-2027.mp4).
 
 **Version: Alpha 0.0, the first release of the tool.** Please try it on a copy of your drawing, not on the original file, until its testing is complete.
 
@@ -79,7 +87,9 @@ Merged and developed by the servant of Allah **Mohamed Mahmoud Nasrallah** ([nas
 
 1. تأكد من وجود uv وGit. الناقص منهما ركبه بالأمر: winget install astral-sh.uv أو winget install Git.Git
 2. اعرف إصدارات AutoCAD وCivil 3D الموجودة على الجهاز وأخبرني بها.
-3. اربط الأداة بالمساعد:
+3. اربط الأداة بالمساعد. شغّل هذا الأمر أولًا وانتظر حتى ينتهي، فهو ينزل المكتبات مرة واحدة ويفحص الجهاز:
+     uvx --from "autocad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/autocad-civil3d-mcp@v0.0.0" autocad-mcp doctor
+   ثم:
    - في Claude Code شغّل:
      claude plugin marketplace add nasr95/autocad-civil3d-mcp
      claude plugin install autocad-civil3d-mcp@autocad-civil3d
@@ -113,7 +123,17 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 
 **ثانيًا: ربط المساعد**
 
-في Claude Code:
+شغّل هذا الأمر مرة واحدة قبل الربط. ينزل المكتبات (أكثر من 50 ميجابايت) ويفحص الجهاز، وقد يستغرق عدة دقائق حسب سرعة الإنترنت. إذا تركت هذه الخطوة فقد يقطع المساعد الاتصال في أول تشغيل قبل أن يكتمل التنزيل:
+
+</div>
+
+```powershell
+uvx --from "autocad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/autocad-civil3d-mcp@v0.0.0" autocad-mcp doctor
+```
+
+<div dir="rtl">
+
+ثم في Claude Code:
 
 </div>
 
@@ -316,7 +336,9 @@ Ask me before you download any file or run any installer, and do not close any o
 
 1. Check that uv and Git are installed. If one is missing: winget install astral-sh.uv or winget install Git.Git
 2. Find which AutoCAD and Civil 3D releases are on this computer and tell me.
-3. Connect the tool to the assistant:
+3. Connect the tool to the assistant. First run this and wait until it ends; it downloads the libraries once and checks the computer:
+     uvx --from "autocad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/autocad-civil3d-mcp@v0.0.0" autocad-mcp doctor
+   Then:
    - In Claude Code, run:
      claude plugin marketplace add nasr95/autocad-civil3d-mcp
      claude plugin install autocad-civil3d-mcp@autocad-civil3d
@@ -343,7 +365,13 @@ Open Civil 3D and type `MCPSTATUS` to check that the plugin is running. An earli
 
 **2. The assistant**
 
-In Claude Code, run the two `claude plugin` commands shown in the Arabic section above. In Claude Desktop, or any other MCP client, add the JSON block shown above to its settings file.
+Run this once before you connect the assistant. It downloads the libraries (more than 50 MB), checks the computer, and can take several minutes on a slow connection. Without it, the assistant may give up on the first start before the download ends:
+
+```powershell
+uvx --from "autocad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/autocad-civil3d-mcp@v0.0.0" autocad-mcp doctor
+```
+
+Then, in Claude Code, run the two `claude plugin` commands shown in the Arabic section above. In Claude Desktop, or any other MCP client, add the JSON block shown above to its settings file.
 
 To build the plugin yourself, run `scripts/plugin-build/bundle.ps1`. It uses the compiler that comes with AutoCAD, so Visual Studio is not needed.
 
