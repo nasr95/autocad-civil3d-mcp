@@ -6,25 +6,50 @@
 
 السلام عليكم ورحمة الله وبركاته،
 
-الحمد لله، والصلاة والسلام على رسول الله. هذه أداة مفتوحة المصدر تربط مساعد الذكاء الاصطناعي ببرنامج AutoCAD وبرنامج Civil 3D، فتطلب منه العمل بالعربية أو بالإنجليزية وينفذه داخل الرسم المفتوح أمامك.
+الحمد لله، والصلاة والسلام على رسول الله. هذه أداة مفتوحة المصدر تربط مساعد الذكاء الاصطناعي ببرنامج AutoCAD وبرنامج Civil 3D.
 
-نقدمها لكل مهندس ورسام ومخطط، عملًا بقول الله تعالى: ﴿وَتَعَاوَنُوا عَلَى الْبِرِّ وَالتَّقْوَىٰ﴾ [المائدة: 2]، ورجاء ما ورد في الحديث: «من دلَّ على خيرٍ فله مثلُ أجرِ فاعلِه» رواه مسلم.
+اطلب من الـ AI ما تريده على مشروعك، سواء مخطط أو تقسيم أراضي أو خلافه من لاندسكيب وGrading، وافهم طلبك، هتلاقي الأداة شغالة معاك زي الفل. ونصيحة لوجه الله: لا تكن إمعة تساق كالدابة بالـ AI، وكن محترم وسوقه إنت.
 
-تم الدمج والتطوير من خلال **نصرالله**، بتوفيق الله وفضله وكرمه.
+الـ MCP أداة مساعدة فقط لكل مهندس ومخطط وأي حد بيستخدم الكاد عمومًا، تسهل عليه الأوامر والتعديلات وتختصر الأعمال المتكررة، وذلك عملًا بقول الله تعالى: ﴿وَتَعَاوَنُوا عَلَى الْبِرِّ وَالتَّقْوَىٰ﴾، واتباعًا لسنة الحبيب المصطفى: «من دلَّ على خيرٍ فله مثلُ أجرِ فاعلِه».
+
+تم الدمج والتطوير من خلال العبد لله **محمد محمود نصرالله**، بتوفيق الله وفضله وكرمه.
 
 > **توضيح للأمانة:** لم تُبنَ هذه الأداة من الصفر. تم بناؤها وفقًا لأدوات وخوادم MCP موجودة أصلًا ومفتوحة المصدر، وهي [AutoCAD MCP Pro](https://github.com/U-C4N/Autocad-MCP) و[Civil 3D MCP](https://github.com/ctrlxbruce/Autocad-Civil3D-MCP) و[Nodal.AcadMcp](https://github.com/ed-fos/autocad-mcp). وعملنا فيها هو المقارنة بينها ودمجها في أداة واحدة، والبحث بالعربية، وتوحيد الحماية والتركيب.
 
-**الإصدار: ألفا 0.0، وهو أول نشر لنا.** الرجاء تجربته على نسخة من الرسم وليس على الملف الأصلي، حتى يكتمل اختباره.
+**الإصدار: ألفا 0.0، وهو أول نشر للأداة.** الرجاء تجربته على نسخة من الرسم وليس على الملف الأصلي، حتى تكتمل اختبارات الأداة تمامًا.
 
-[English version below](#english)
+</div>
+
+**In English**
+
+Assalamu alaikum wa rahmatullahi wa barakatuh,
+
+All praise is due to Allah, and peace and blessings be upon the Messenger of Allah. This is an open source tool that connects an AI assistant to AutoCAD and Civil 3D.
+
+Ask the AI for what you want on your project, whether it is a plan, a land subdivision, landscape or grading. Understand your own request, and you will find the tool works very well with you. One piece of advice, for the sake of Allah: do not be a blind follower who is led by AI. Respect yourself, and be the one who drives it.
+
+An MCP is only a helping tool for every engineer, planner and CAD user. It makes commands and edits easier and shortens repeated work. We share it following the words of Allah: "Cooperate in righteousness and piety" (Quran 5:2), and the Sunnah of our beloved Prophet: "Whoever guides someone to good will have a reward like the one who does it" (Sahih Muslim).
+
+Merged and developed by the servant of Allah **Mohamed Mahmoud Nasrallah** ([nasr95](https://github.com/nasr95)), by the grace and generosity of Allah.
+
+> **Please note:** this tool was not built from zero. It is built on existing open source MCP servers: [AutoCAD MCP Pro](https://github.com/U-C4N/Autocad-MCP), [Civil 3D MCP](https://github.com/ctrlxbruce/Autocad-Civil3D-MCP) and [Nodal.AcadMcp](https://github.com/ed-fos/autocad-mcp). Our work is comparing them, merging them into one tool, adding the Arabic search, and unifying the safety rules and the installation.
+
+**Version: Alpha 0.0, the first release of the tool.** Please try it on a copy of your drawing, not on the original file, until its testing is complete.
+
+[The full guide in English is below](#english)
+
+---
+
+<div dir="rtl">
 
 ## ماذا تقدم الأداة
 
-كان العمل موزعًا على ثلاثة مشاريع مفتوحة المصدر، فدمجناها بفضل الله في خادم واحد وإضافة واحدة داخل البرنامج، بمجموع 698 أداة:
+كان العمل موزعًا على ثلاثة مشاريع مفتوحة المصدر، فدمجناها بفضل الله في خادم واحد وإضافة واحدة داخل البرنامج، بمجموع 716 أداة:
 
 | المجموعة | العدد | العمل |
 |---|---|---|
 | أدوات الأوتوكاد الأساسية | 260 | الرسم والتعديل والطبقات والأبعاد والبلوكات واللوحات والمراجعة، وتعمل أيضًا على ملفات DXF دون فتح الأوتوكاد |
+| أدوات `civil_` | 18 | أساسيات Civil 3D دون تركيب الإضافة: الأسطح والحفر والردم والمحاور والقطاعات ونقاط الرفع |
 | أدوات `c3d_` | 256 | الأسطح والمحاور والقطاعات والشبكات والتسويات والمناسيب والتوقيع وتقسيم الأراضي والكميات |
 | أدوات `acad_` و`aca_` | 182 | المجسمات والبلوكات ومعالجة النوافذ المنبثقة، وعناصر AutoCAD Architecture من جدران وأبواب وشبابيك وأسقف |
 
@@ -32,11 +57,40 @@
 
 ## المتطلبات
 
-- نظام Windows، وبرنامج Civil 3D إصدار 2026 أو 2027 لأدوات `c3d_` و`acad_` و`aca_`.
-- الأدوات الأساسية تعمل مع الأوتوكاد وحده، أو على ملفات DXF دون أي برنامج.
+| الأدوات | البرنامج المطلوب |
+|---|---|
+| الأدوات الأساسية (260) | أي إصدار من AutoCAD من 2013 إلى 2027 على Windows، ومنها Civil 3D |
+| الأدوات الأساسية على ملفات DXF | لا يلزم أي برنامج |
+| أدوات `civil_` (18) | أي إصدار من Civil 3D من 2013 إلى 2027 |
+| أدوات `c3d_` و`acad_` و`aca_` (438) | Civil 3D إصدار 2026 أو 2027 |
+
+- إذا كان لديك إصدار أقدم من 2026 فاترك خطوة تركيب الإضافة، واكتفِ بخطوة ربط المساعد. تظهر لك الأدوات الأساسية وأدوات `civil_`.
+- إذا كان على جهازك أكثر من إصدار، فأضف `CAD_VERSION` بقيمة السنة في خانة `env`، مثل `2013` أو `2024`.
+- نظام Windows 10 أو أحدث.
 - برنامج [uv](https://docs.astral.sh/uv/) وبرنامج [Git](https://git-scm.com/).
 
-## طريقة التركيب
+## التركيب السريع: اطلب من المساعد أن يركبها لك
+
+للتسهيل وسرعة التركيب، استخدم هذه الطريقة المباشرة. انسخ الرسالة التالية كما هي، والصقها في Claude Code أو أي مساعد يستطيع تشغيل الأوامر على جهازك:
+
+```text
+ثبّت لي أداة AutoCAD & Civil 3D MCP من https://github.com/nasr95/autocad-civil3d-mcp على هذا الجهاز.
+اسألني قبل تنزيل أي ملف أو تشغيل أي برنامج تركيب، ولا تغلق أي برنامج مفتوح بنفسك.
+
+1. تأكد من وجود uv وGit. الناقص منهما ركبه بالأمر: winget install astral-sh.uv أو winget install Git.Git
+2. اعرف إصدارات AutoCAD وCivil 3D الموجودة على الجهاز وأخبرني بها.
+3. اربط الأداة بالمساعد:
+   - في Claude Code شغّل:
+     claude plugin marketplace add nasr95/autocad-civil3d-mcp
+     claude plugin install autocad-civil3d-mcp@autocad-civil3d
+   - في أي برنامج آخر: أضف مقطع JSON الموجود في ملف README إلى إعدادات MCP، واحتفظ بالإعدادات الموجودة كما هي.
+4. إذا وجدت Civil 3D 2026 أو 2027 فقط: نزّل civil3d-plugin-0.0.0.zip من صفحة Releases في المشروع،
+   وقارن بصمة SHA256 بالمكتوبة هناك، وفك الضغط، واطلب مني إغلاق Civil 3D، ثم شغّل install.ps1.
+   إذا كان الإصدار أقدم فاترك هذه الخطوة، فالأدوات الأساسية وأدوات civil_ تعمل من إصدار 2013.
+5. اطلب مني إعادة تشغيل المساعد وفتح رسم تجريبي، ثم اعرض ملخص الرسم للتأكد من نجاح التركيب.
+```
+
+## طريقة التركيب خطوة بخطوة
 
 **أولًا: الإضافة داخل Civil 3D**
 
@@ -95,10 +149,62 @@ claude plugin install autocad-civil3d-mcp@autocad-civil3d
 
 ## أمثلة على الطلبات
 
+اكتب طلبك بالعربية وبالأرقام الواضحة، واذكر اسم الطبقة أو العنصر إن أمكن. الأمثلة التي تحتاج إلى Civil 3D 2026 أو 2027 مع الإضافة عليها علامة (س).
+
+**المخططات العامة**
+
 - «اعرض ملخص الرسم المفتوح وعدد العناصر في كل طبقة».
-- «أنشئ سطحًا من نقاط الرفع وارسم خطوط الكنتور كل نصف متر».
-- «قسّم هذه الأرض إلى قطع بمساحة 600 متر مربع واعرض جدول المساحات».
-- «راجع هذا البلوك واذكر ما يحتاج إلى تصحيح».
+- «رتّب الطبقات: الطرق والقطع والأرصفة والمناطق الخضراء، كل واحدة بلون وسماكة خط».
+- «ضع الأبعاد على حدود المخطط كلها بمقياس 1:500».
+- «راجع الرسم واذكر الخطوط المكررة والمضلعات غير المغلقة قبل التسليم».
+- «جهّز لوحة A1 بمقياس 1:1000 واطبعها PDF».
+- «اعمل جدولًا بمساحات استعمالات الأراضي ونسبة كل استعمال من المساحة الكلية».
+
+**تقسيم الأراضي**
+
+- «قسّم هذا البلوك إلى 12 قطعة متساوية المساحة على الشارع الجنوبي» (س).
+- «قسّم الأرض إلى صفين ظهرًا لظهر، وعرض الواجهة 20 مترًا» (س).
+- «قسّم الأرض إلى قطع بمساحة 600 متر مربع، ورقّمها، واعرض جدول المساحات» (س).
+- «ارسم الارتدادات: أمامي 4 أمتار، وجانبي 2 متر، وخلفي 3 أمتار» (س).
+- «اكتب أبعاد كل قطعة ومساحتها داخلها، وأخرج تقريرًا بالقطع المخالفة للحد الأدنى» (س).
+- «ارسم شطفات الزوايا عند تقاطع الشوارع، وأنصاف أقطار الأرصفة 8 أمتار» (س).
+
+**تنسيق المواقع**
+
+- «وزّع أشجارًا كل 6 أمتار على طول الممر، بإزاحة 1.5 متر عن حافة الرصيف».
+- «ارسم ممر مشاة بعرض 3 أمتار على هذا المسار، مع بردورة على الجانبين».
+- «احسب مساحة المسطحات الخضراء والأرصفة والمواقف، كل واحدة وحدها».
+- «احصر الأشجار والشجيرات في جدول حسب النوع والعدد».
+- «هشّر مناطق الزراعة والبلاط بأنماط مختلفة، واعمل مفتاحًا للرسم».
+- «طبّق مواد الأرضيات على المساحات المحددة، وأخرج جدول الكميات» (س).
+- «أخرج إحداثيات التوقيع للأشجار وأعمدة الإنارة في ملف CSV» (س).
+
+**التسوية والمناسيب (Grading)**
+
+- «أنشئ سطحًا من نقاط الرفع، وارسم خطوط الكنتور كل نصف متر» (س).
+- «راجع ميول الساحة، واذكر الأماكن الأقل من 1% أو الأكبر من 5%» (س).
+- «اضبط ميل هذا الممر على 2% ناحية غرفة التفتيش، واكتب المناسيب عند نقاط الكسر» (س).
+- «صمّم منحدرًا لذوي الإعاقة بين المنسوبين 101.20 و101.80 بميل لا يزيد على 8%» (س).
+- «احسب عدد درجات السلم وارتفاعها بين هذين المنسوبين» (س).
+- «احسب كميات الحفر والردم بين السطح الطبيعي وسطح التصميم» (س).
+- «اقترح منسوبًا مناسبًا لهذه القطعة يوازن بين الحفر والردم» (س).
+- «أين تتجمع مياه الأمطار في هذا الموقع، وما مسارها؟» (س).
+
+**Civil 3D من 2013 إلى 2027 دون الإضافة**
+
+- «أنشئ سطحًا باسم EG من هذه النقاط، وأضف إليه خطوط الكسر وحدود الموقع».
+- «احسب الحفر والردم بين السطح EG والسطح FG».
+- «اذكر منسوب السطح EG عند هذه الإحداثيات».
+- «حوّل هذا الخط إلى محور طريق باسم Road، واعمل له قطاع الأرض الطبيعية من السطح EG».
+- «ارسم قطاع التصميم للمحور Road بهذه المحطات والمناسيب».
+- «أعطني إحداثيات التوقيع على المحور Road كل 20 مترًا، بإزاحة 3 أمتار يمينًا».
+- «أضف نقاط الرفع هذه بأوصافها، ثم اعرض قائمة النقاط».
+
+**الطرق والشبكات**
+
+- «أنشئ محور الطريق من هذه النقاط بنصف قطر 30 مترًا، وارسم القطاع الطولي» (س).
+- «راجع تعارض شبكة الصرف مع شبكة المياه» (س).
+- «تأكد من دوران سيارة الإطفاء في هذا التقاطع» (س).
 
 ## الأمان
 
@@ -114,12 +220,15 @@ claude plugin install autocad-civil3d-mcp@autocad-civil3d
 
 | ما تم | النتيجة |
 |---|---|
-| اختبارات الخادم الآلية | نجح 7983 اختبارًا من 7985، والاثنان الباقيان يفشلان أيضًا في المشروع الأصلي على جهاز الاختبار بسبب إصدارات المكتبات |
+| اختبارات الخادم الآلية | نجح 8027 اختبارًا من 8029، والاثنان الباقيان يفشلان أيضًا في المشروع الأصلي على جهاز الاختبار بسبب إصدارات المكتبات |
 | بناء الإضافة لإصداري 2026 و2027 | تم |
 | اختبارات أكواد الإضافة | نجحت كلها، وعددها 62 |
 | التشغيل داخل Civil 3D 2027 | نجح تشغيل 47 أداة على رسم فارغ: أسطح ومحور وقطاع وتقسيم أرض ومجسم وفراغ وبلاطة وتراجع |
+| أدوات `civil_` داخل Civil 3D 2027 | نجحت كلها، وعددها 18، وطابقت كميات الحفر والردم الحساب اليدوي. قائمة القطع جُربت على رسم ليس فيه قطع |
+| أدوات `civil_` داخل Civil 3D من 2013 إلى 2026 | **لم تُجرب بعد**، وهي تستخدم واجهة COM التي توفرها Autodesk في هذه الإصدارات |
 | التشغيل داخل Civil 3D 2026 | **لم يتم بعد** |
 | التحميل التلقائي بعد التركيب بملف `install.ps1` | **لم يتم بعد**، وتم تحميل الإضافة في التجربة بالأمر `NETLOAD` |
+| إصدارات AutoCAD الأقدم من 2013 إلى 2025 | الكود مجهز لها واختباراته الآلية ناجحة، **ولم تُجرب داخل البرنامج نفسه بعد** |
 | باقي أدوات الإضافة | لم تُجرب واحدة واحدة داخل البرنامج |
 
 لهذا السبب سميناها ألفا، ونرجو ممن يجربها أن يخبرنا بالنتيجة.
@@ -130,7 +239,7 @@ claude plugin install autocad-civil3d-mcp@autocad-civil3d
 
 | | AutoCAD MCP Pro 1.9 | Civil 3D MCP 1.5 | Nodal 0.3.3 | هذه الأداة |
 |---|---|---|---|---|
-| عدد الأدوات | 260 | 255 | 185 | 698 |
+| عدد الأدوات | 260 | 255 | 185 | 716 |
 | العمل على DXF دون أوتوكاد | نعم | لا | لا | نعم |
 | أدوات Civil 3D | لا | نعم | جزئيًا | نعم |
 | أدوات AutoCAD Architecture | لا | لا | نعم | نعم |
@@ -147,7 +256,8 @@ claude plugin install autocad-civil3d-mcp@autocad-civil3d
 
 ## التواصل
 
-- الاسم: نصرالله
+- الاسم: محمد محمود نصرالله
+- البريد: nasrallah1995@outlook.com
 - الحساب على GitHub: [nasr95](https://github.com/nasr95)
 
 الأداة مجانية ومتاحة للجميع، وتفاصيل الرخص في ملف [NOTICE](NOTICE). ولا علاقة لها بشركة Autodesk.
@@ -160,27 +270,16 @@ claude plugin install autocad-civil3d-mcp@autocad-civil3d
 
 <a id="english"></a>
 
-# AutoCAD and Civil 3D MCP server: one tool for both
-
-Assalamu alaikum, and welcome.
-
-This is an open source MCP server that connects an AI assistant to AutoCAD and Civil 3D. You ask in Arabic or English, and the work is done in the drawing you have open.
-
-We share it with every engineer, drafter and planner, following the words of Allah: "Cooperate in righteousness and piety" (Quran 5:2).
-
-Merged and developed by **Nasrallah** ([nasr95](https://github.com/nasr95)), by the grace and generosity of Allah.
-
-> **Please note:** this tool was not built from zero. It is built on existing open source MCP servers: [AutoCAD MCP Pro](https://github.com/U-C4N/Autocad-MCP), [Civil 3D MCP](https://github.com/ctrlxbruce/Autocad-Civil3D-MCP) and [Nodal.AcadMcp](https://github.com/ed-fos/autocad-mcp). Our work is comparing them, merging them into one tool, adding the Arabic search, and unifying the safety rules and the installation.
-
-**Version: Alpha 0.0, our first release.** Please try it on a copy of your drawing, not on the original file, until its testing is complete.
+# AutoCAD and Civil 3D MCP server: the guide in English
 
 ## What it does
 
-The work was spread over three open source projects. They are merged here into one server and one plugin, with 698 tools:
+The work was spread over three open source projects. They are merged here into one server and one plugin, with 716 tools:
 
 | Group | Tools | Work |
 |---|---|---|
 | AutoCAD core tools | 260 | Drawing, editing, layers, dimensions, blocks, layouts and review. They also work on DXF files without AutoCAD |
+| `civil_` tools | 18 | Civil 3D basics without the plugin: surfaces, cut and fill, alignments, profiles and survey points |
 | `c3d_` tools | 256 | Surfaces, alignments, profiles, pipe networks, grading, levels, setting out, land subdivision and quantities |
 | `acad_` and `aca_` tools | 182 | Solids, blocks, dialog handling, and AutoCAD Architecture walls, doors, windows and roofs |
 
@@ -188,11 +287,40 @@ The assistant does not read every tool. It searches for the right one in Arabic 
 
 ## Requirements
 
-- Windows, with Civil 3D 2026 or 2027 for the `c3d_`, `acad_` and `aca_` tools.
-- The core tools work with AutoCAD alone, or on DXF files with no CAD program.
+| Tools | Program needed |
+|---|---|
+| Core tools (260) | Any AutoCAD from 2013 to 2027 on Windows, Civil 3D included |
+| Core tools on DXF files | No CAD program |
+| `civil_` tools (18) | Any Civil 3D from 2013 to 2027 |
+| `c3d_`, `acad_` and `aca_` tools (438) | Civil 3D 2026 or 2027 |
+
+- With a release older than 2026, skip the plugin step and only connect the assistant. The core tools and the `civil_` tools are then listed.
+- With several releases on one computer, set `CAD_VERSION` to the year under `env`, for example `2013` or `2024`.
+- Windows 10 or later.
 - [uv](https://docs.astral.sh/uv/) and [Git](https://git-scm.com/).
 
-## Installation
+## Quick installation: let your assistant do it
+
+This is the direct and fastest way. Copy this message as it is and paste it into Claude Code, or any assistant that can run commands on your computer:
+
+```text
+Install the AutoCAD & Civil 3D MCP tool from https://github.com/nasr95/autocad-civil3d-mcp on this computer.
+Ask me before you download any file or run any installer, and do not close any open program yourself.
+
+1. Check that uv and Git are installed. If one is missing: winget install astral-sh.uv or winget install Git.Git
+2. Find which AutoCAD and Civil 3D releases are on this computer and tell me.
+3. Connect the tool to the assistant:
+   - In Claude Code, run:
+     claude plugin marketplace add nasr95/autocad-civil3d-mcp
+     claude plugin install autocad-civil3d-mcp@autocad-civil3d
+   - In any other client, add the JSON block from the README to its MCP settings and keep the existing settings.
+4. Only if Civil 3D 2026 or 2027 is installed: download civil3d-plugin-0.0.0.zip from the project's Releases page,
+   compare its SHA256 with the one written there, unzip it, ask me to close Civil 3D, then run install.ps1.
+   With an older release skip this step: the core tools and the civil_ tools work from release 2013.
+5. Ask me to restart the assistant and open a test drawing, then show a summary of the drawing to confirm it works.
+```
+
+## Installation step by step
 
 **1. The plugin inside Civil 3D**
 
@@ -210,6 +338,50 @@ In Claude Code, run the two `claude plugin` commands shown in the Arabic section
 
 To build the plugin yourself, run `scripts/plugin-build/bundle.ps1`. It uses the compiler that comes with AutoCAD, so Visual Studio is not needed.
 
+## Example requests
+
+Give clear numbers, and name the layer or object when you can. Requests marked (C) need Civil 3D 2026 or 2027 with the plugin.
+
+**Plans**
+
+- "Show a summary of the open drawing and the number of objects on each layer."
+- "Put dimensions on all plot boundaries at 1:500."
+- "Check the drawing for duplicate lines and open polylines before I submit it."
+- "Make a table of land use areas with the percentage of each."
+
+**Land subdivision**
+
+- "Split this block into 12 plots of equal area along the south street." (C)
+- "Split the land into plots of 600 square metres, number them and make an area table." (C)
+- "Draw the setbacks: 4 m front, 2 m sides, 3 m back." (C)
+
+**Landscape**
+
+- "Place trees every 6 m along the path, 1.5 m from the kerb."
+- "Calculate the areas of lawn, paving and parking separately."
+- "Count the trees and shrubs in a table by type."
+- "Apply the paving materials to these areas and make a quantity table." (C)
+
+**Grading**
+
+- "Create a surface from the survey points and draw contours every half metre." (C)
+- "Check the plaza slopes and list the places under 1% or over 5%." (C)
+- "Design a ramp between levels 101.20 and 101.80 with a slope of 8% or less." (C)
+- "Calculate cut and fill between the existing and the design surfaces." (C)
+- "Where does rainwater collect on this site?" (C)
+
+**Civil 3D 2013 to 2027 without the plugin**
+
+- "Create a surface named EG from these points, then add the breaklines and the site boundary."
+- "Calculate cut and fill between surfaces EG and FG."
+- "Turn this polyline into an alignment named Road and make its ground profile from EG."
+- "Give me coordinates every 20 m along Road, 3 m to the right, for setting out."
+
+**Roads and networks**
+
+- "Create the road alignment from these points with a 30 m radius and draw its profile." (C)
+- "Check that a fire truck can turn at this junction." (C)
+
 ## Safety
 
 - Civil 3D asks you once before the first change to each drawing. `MCPREVOKE` takes the permission back.
@@ -222,12 +394,15 @@ To build the plugin yourself, run `scripts/plugin-build/bundle.ps1`. It uses the
 
 | Item | Result |
 |---|---|
-| Automated server tests | 7983 of 7985 passed. The other two also fail in the original project on the test computer, because of library versions |
+| Automated server tests | 8027 of 8029 passed. The other two also fail in the original project on the test computer, because of library versions |
 | Plugin build for 2026 and 2027 | Done |
 | Plugin code tests | All 62 passed |
 | Running inside Civil 3D 2027 | 47 tools worked on an empty drawing: surface, alignment, profile, land subdivision, solid, space, slab and undo |
+| `civil_` tools inside Civil 3D 2027 | All 18 worked, and cut and fill matched the hand calculation. The parcel list was tried on a drawing without parcels |
+| `civil_` tools inside Civil 3D 2013 to 2026 | **Not tried yet**. They use the COM interface Autodesk ships with those releases |
 | Running inside Civil 3D 2026 | **Not done yet** |
 | Automatic loading after `install.ps1` | **Not done yet**. The plugin was loaded with `NETLOAD` in the test |
+| AutoCAD 2013 to 2025 | The code supports them and its automated tests pass. **Not tried inside these releases yet** |
 | The other plugin tools | Not tried one by one inside the program |
 
 This is why we call it an alpha. If you try it, please tell us the result.
@@ -247,7 +422,8 @@ This project is built on [AutoCAD MCP Pro](https://github.com/U-C4N/Autocad-MCP)
 
 ## Contact
 
-- Name: Nasrallah
+- Name: Mohamed Mahmoud Nasrallah
+- Email: nasrallah1995@outlook.com
 - GitHub: [nasr95](https://github.com/nasr95)
 
 The tool is free for everyone. It is not affiliated with Autodesk.

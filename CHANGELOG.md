@@ -21,6 +21,10 @@ AutoCAD MCP Pro, whose version numbers this project does not continue.
   `PLUGIN_TOOLS=auto|on|off` (`auto`: on Windows only).
 - One plugin for Civil 3D 2026 and 2027. The Nodal tools run behind its token,
   drawing lock, edit permission and audit log.
+- `CAD_VERSION`: the year of the AutoCAD to attach to, from 2013 to 2027.
+- 18 `civil_*` tools for Civil 3D 2013 to 2027 over its COM interface, without the
+  plugin: surfaces, cut and fill, alignments, profiles, COGO points and parcels
+  (pack `civil3d_com`).
 - Scripts that build the plugin with the compiler inside AutoCAD, pack the
   autoloader bundle, and install or remove it.
 
@@ -28,6 +32,12 @@ AutoCAD MCP Pro, whose version numbers this project does not continue.
 
 - `CIVIL3D_MCP_READ_ONLY=1` makes the whole server read-only.
 - The package is installed from GitHub; it is not on PyPI.
+- With `PLUGIN_TOOLS=auto` the plugin tools are listed only when AutoCAD 2026 or later is installed.
+
+### Fixed
+
+- `hatch_set_gradient` works in every AutoCAD release; it asked for the colour object of 2025 and 2026 only.
+- Before AutoCAD 2018, saving a DWG or a template uses the 2013 format instead of failing.
 
 ### Not in 0.0
 

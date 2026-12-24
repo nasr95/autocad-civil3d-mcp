@@ -9,6 +9,39 @@ from pathlib import Path
 #: CAD this project is developed and tested against.
 DEFAULT_CAD_PROGID = "AutoCAD.Application"
 
+#: ``CAD_VERSION``: the year of the AutoCAD to attach to, for a PC with several.
+#: Each release registers its own ProgID under its internal number.
+CAD_VERSION_NUMBERS: dict[str, str] = {
+    "2013": "19",
+    "2014": "19.1",
+    "2015": "20",
+    "2016": "20.1",
+    "2017": "21",
+    "2018": "22",
+    "2019": "23",
+    "2020": "23.1",
+    "2021": "24",
+    "2022": "24.1",
+    "2023": "24.2",
+    "2024": "24.3",
+    "2025": "25",
+    "2026": "25.1",
+    "2027": "26",
+}
+
+
+def parse_cad_version(raw: str | None) -> str | None:
+    """The ProgID of ``CAD_VERSION``; ``None`` when unset or ``auto``."""
+    year = (raw or "").strip().lower()
+    if year in ("", "auto"):
+        return None
+    if year not in CAD_VERSION_NUMBERS:
+        raise ValueError(
+            f"CAD_VERSION must be auto or a year from 2013 to {max(CAD_VERSION_NUMBERS)}, got {raw!r}"
+        )
+    return f"{DEFAULT_CAD_PROGID}.{CAD_VERSION_NUMBERS[year]}"
+
+
 #: Default ``MAX_DXF_BYTES``: 512 MB.
 DEFAULT_MAX_DXF_BYTES = 512 * 1024 * 1024
 
@@ -143,8 +176,14 @@ class Settings:
         like a typo we introduced. Never validated against what is actually
         registered on the machine: an unrecognised ProgID is not "invalid", it
         is unverifiable by us, and only AutoCAD is tested.
+
+        ``CAD_VERSION`` (a year) names one of several installed AutoCADs; a
+        ``CAD_PROGID`` other than the default wins over it.
         """
-        return os.environ.get("CAD_PROGID", "").strip() or DEFAULT_CAD_PROGID
+        chosen = os.environ.get("CAD_PROGID", "").strip()
+        if chosen and chosen != DEFAULT_CAD_PROGID:
+            return chosen
+        return parse_cad_version(os.environ.get("CAD_VERSION")) or DEFAULT_CAD_PROGID
 
     @property
     def cad_launch(self) -> str:

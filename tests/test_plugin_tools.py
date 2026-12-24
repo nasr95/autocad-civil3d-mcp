@@ -48,7 +48,10 @@ def _tools(merged) -> dict:
 def test_one_catalogue_with_prefixes(merged):
     tools = _tools(merged)
     plugin = merged.PLUGIN_TOOL_NAMES
-    assert len(tools) - len(plugin) == 260
+    civil = merged.CIVIL_COM_TOOL_NAMES
+    assert len(tools) - len(plugin) - len(civil) == 260
+    assert len(civil) == 18 and all(name.startswith("civil_") for name in civil)
+    assert {merged._tool_pack(name) for name in civil} == {"civil3d_com"}
     assert len(plugin) == 438
     assert all(re.fullmatch(r"(c3d|aca|acad)_[a-z0-9_]{1,58}", name) for name in plugin)
     assert {"c3d_guide", "c3d_surface_create", "aca_create_door", "acad_check_block"} <= plugin
@@ -74,7 +77,7 @@ def test_costs_match_what_the_tool_can_do(merged):
 
 
 def test_a_batch_never_runs_them(merged):
-    assert merged.PLUGIN_TOOL_NAMES <= merged._batch_denied_tools()
+    assert (merged.PLUGIN_TOOL_NAMES | merged.CIVIL_COM_TOOL_NAMES) <= merged._batch_denied_tools()
 
 
 def test_the_unguarded_tools_are_not_listed(merged):

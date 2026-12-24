@@ -62,6 +62,7 @@ _OURS = ("autocad-mcp", "autocad_mcp")
 KNOWN_VARIABLES: tuple[str, ...] = (
     "AUTOCAD_MCP_BACKEND",
     "CAD_PROGID",
+    "CAD_VERSION",
     "CAD_LAUNCH",
     "CAD_SEAT",
     "LISP_POLICY",
@@ -294,6 +295,11 @@ def _get_active_object(progid: str):
 
 def _live_probe(ctx: Context) -> Row:
     progid = ctx.get("CAD_PROGID").strip() or "AutoCAD.Application"
+    if progid == "AutoCAD.Application":
+        from config import parse_cad_version
+
+        with contextlib.suppress(ValueError):
+            progid = parse_cad_version(ctx.get("CAD_VERSION")) or progid
     try:
         app = _get_active_object(progid)
     except ImportError as exc:

@@ -1990,6 +1990,8 @@ TOOL_PACK_NAMES = ("core", "pid", "settings", "mech", "arch", "plant")
 #: The packs of the plugin's tools (``civil3d/catalog.py``), joined to
 #: TOOL_PACK_NAMES when ``_register_plugin_tools`` ran.
 PLUGIN_TOOL_NAMES: set[str] = set()
+#: The ``civil_*`` tools (``civil3d/com_tools.py``), which reach Civil 3D over COM without the plugin.
+CIVIL_COM_TOOL_NAMES: set[str] = set()
 PACK_TOOL_NAMES: dict[str, frozenset[str]] = {
     "pid": frozenset(
         {
@@ -5473,8 +5475,9 @@ def _batch_denied_tools() -> frozenset[str]:
     for tool in _local_tool_components():
         cad = (getattr(tool, "meta", None) or {}).get("cad") or {}
         # The plugin's tools change the drawing outside the backend, so a batch
-        # could neither checkpoint nor roll them back.
-        if cad.get("cost") == "escape" or tool.name in PLUGIN_TOOL_NAMES:
+        # could neither checkpoint nor roll them back; the civil_* tools were
+        # not tried inside one.
+        if cad.get("cost") == "escape" or tool.name in PLUGIN_TOOL_NAMES | CIVIL_COM_TOOL_NAMES:
             denied.add(tool.name)
     return frozenset(denied)
 
@@ -16142,6 +16145,20 @@ def _guarded_http_app(*args, **kwargs):
 mcp.http_app = _guarded_http_app
 
 
+def _plugin_can_run() -> bool:
+    """Whether the plugin has a build for an AutoCAD on this PC (2026 or later).
+
+    Older releases work with the core tools alone. No install in the registry is
+    not proof that there is none, so the plugin tools are then listed.
+    """
+    if sys.platform != "win32":
+        return False
+    from backends.cad_install import find_autocad_installs
+
+    numbers = [re.findall(r"\d+", install.release) for install in find_autocad_installs()]
+    return not numbers or any(tuple(map(int, n)) >= (25, 1) for n in numbers)
+
+
 def _register_plugin_tools() -> int:
     """Add the tools that run inside AutoCAD / Civil 3D (``civil3d/catalog.py``) per ``PLUGIN_TOOLS``."""
     global TOOL_PACK_NAMES
@@ -16149,7 +16166,7 @@ def _register_plugin_tools() -> int:
     if wanted not in ("auto", "on", "off"):
         log.warning("Unknown PLUGIN_TOOLS %r - using 'auto'. Valid values: auto, on, off.", wanted)
         wanted = "auto"
-    if wanted == "off" or (wanted == "auto" and sys.platform != "win32"):
+    if wanted == "off" or (wanted == "auto" and not _plugin_can_run()):
         return 0
     from civil3d import catalog
     from discovery.aliases import PLUGIN_ALIASES, ToolAliases
@@ -16173,6 +16190,30 @@ def _register_plugin_tools() -> int:
 
 
 _register_plugin_tools()
+
+
+def _register_civil_com_tools() -> int:
+    """Add the ``civil_*`` tools, for every Civil 3D release. ``PLUGIN_TOOLS=off`` leaves them out too."""
+    global TOOL_PACK_NAMES
+    wanted = config.settings.plugin_tools or "auto"
+    if wanted == "off" or (wanted != "on" and sys.platform != "win32"):
+        return 0
+    from civil3d import com_tools
+    from discovery.aliases import PLUGIN_ALIASES, ToolAliases
+
+    for spec in com_tools.TOOLS:
+        tool = com_tools.as_tool(spec, _backend)
+        mcp.add_tool(tool)
+        record_wire_description(tool)
+        PLUGIN_ALIASES[spec.name] = ToolAliases(acad=(), synonyms=spec.synonyms)
+        CIVIL_COM_TOOL_NAMES.add(spec.name)
+    PACK_TOOL_NAMES[com_tools.PACK] = frozenset(CIVIL_COM_TOOL_NAMES)
+    TOOL_PACK_NAMES = (*TOOL_PACK_NAMES, com_tools.PACK)
+    _apply_discovery_mode()
+    return len(com_tools.TOOLS)
+
+
+_register_civil_com_tools()
 
 
 def main() -> None:

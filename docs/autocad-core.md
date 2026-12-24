@@ -22,7 +22,7 @@ Live through COM on Windows, or headless through ezdxf anywhere — one typed co
 
 </div>
 
-> **v0.0 release snapshot:** 260 tools · 13 resources · 5 prompt templates · 7986 collected tests.
+> **v0.0 release snapshot:** 260 tools · 13 resources · 5 prompt templates · 8030 collected tests.
 > 260 is the **registered** count. Since 1.8.0 a default install lists six over `tools/list`
 > (`DISCOVERY_MODE=search`: `search_tools`, `describe_tool`, `call_tool` and the three
 > `DISCOVERY_PINNED` tools), and every tool the profile and packs allow stays callable by name;
@@ -472,6 +472,7 @@ Nothing loads a `.env` file — export these, or set them in your MCP client's `
 |---|---|---|
 | `AUTOCAD_MCP_BACKEND` | `auto` | `auto`, `com`, or `ezdxf` |
 | `CAD_PROGID` | `AutoCAD.Application` | COM ProgID the live backend attaches to |
+| `CAD_VERSION` | `auto` | Year of the AutoCAD to attach to (`2013` to `2027`) when several are installed; a `CAD_PROGID` other than the default wins |
 | `CAD_LAUNCH` | `auto` | Whether the live engine may start the CAD application when none is running: `auto` attaches, else starts it (and quits an instance it started that never accepts `Visible`); `never` attaches only, and the first call and `system_launch` answer `cad_not_running` instead. An unknown value stops the server at startup |
 | `CAD_SEAT` | `warn` | What a live server does when another server is attached to the same AutoCAD (the seat registry under `ACADMCP_STATE_DIR/seats/`): `warn` runs `drawing_new` / `drawing_open` / `document_activate` / `document_close` and adds `seat` and a warning to their result; `guard` refuses them with `seat_shared`. An unknown value stops the server at startup |
 | `TOOL_PROFILE` | `full` | `lean` (67 curated tools, 57 with `TOOL_PACKS=core`) or `full` |

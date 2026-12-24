@@ -17,6 +17,7 @@ import io
 import logging
 import math
 import os
+import re
 import secrets
 import sys
 import threading
@@ -1381,6 +1382,34 @@ def _line_corner(target, other, ref: tuple[float, float], mode: str) -> EntityIn
         target.StartPoint = point
     _regen(target)
     return _entity_info(target)
+
+
+def _acad_major(app) -> int | None:
+    """AutoCAD's internal release number (2013 = 19 ... 2027 = 26); None when it cannot be read."""
+    try:
+        found = re.match(r"\s*(\d+)", str(app.Version))
+    except Exception:
+        return None
+    return int(found.group(1)) if found else None
+
+
+def _new_color(app):
+    """A true-colour object. Its ProgID carries the major release (``AutoCAD.AcCmColor.19`` in 2013)."""
+    major = _acad_major(app)
+    if major is None:
+        raise RuntimeError(
+            "AutoCAD did not report its version, so its colour object cannot be created"
+        )
+    return app.GetInterfaceObject(f"AutoCAD.AcCmColor.{major}")
+
+
+#: AutoCAD 2018 (22) brought the 2018 file format; older releases refuse its SaveAs codes.
+_FIRST_2018_FORMAT = 22
+
+
+def _before_2018(doc) -> bool:
+    major = _acad_major(getattr(doc, "Application", None))
+    return major is not None and major < _FIRST_2018_FORMAT
 
 
 def _set_variable(doc, name: str, value) -> None:
@@ -4571,6 +4600,8 @@ class ComBackend(ComCheckpoints, AutoCADBackend):
             # under a .dwt name.
             fmt_map = {"dwg": 12, "dxf": 61, "dwt": 66}
             acad_fmt = fmt_map.get(fmt.lower(), 12)
+            if acad_fmt == 66 and _before_2018(doc):
+                acad_fmt = 62  # ac2013_Template
             doc.SaveAs(path, acad_fmt)
             self._rekey_bound_sync(doc)
             return {"ok": True, "path": path, "format": fmt}, _dbmod_of(doc)
@@ -4813,20 +4844,26 @@ class ComBackend(ComCheckpoints, AutoCADBackend):
 
         if version not in DWG_VERSIONS:
             raise ValueError(f"DWG version must be one of {DWG_VERSIONS}, got {version!r}")
-        save_as_type = self._DWG_SAVE_AS[version]
 
         def _sync():
             doc = _acad_doc()
-            doc.SaveAs(path, save_as_type)
+            older = version == "R2018" and _before_2018(doc)
+            written = "R2013" if older else version
+            doc.SaveAs(path, self._DWG_SAVE_AS[written])
             self._rekey_bound_sync(doc)
             target = Path(path)
-            return {
+            result = {
                 "ok": True,
                 "path": path,
-                "version": version,
+                "version": written,
                 "bytes": target.stat().st_size if target.exists() else None,
                 "backend": self.name,
             }
+            if older:
+                result["note"] = (
+                    "This AutoCAD is older than 2018, so the file is in the 2013 format."
+                )
+            return result
 
         return await self._run(_sync)
 
@@ -6237,10 +6274,10 @@ class ComBackend(ComCheckpoints, AutoCADBackend):
             hatch.GradientName = str(name)
             hatch.GradientAngle = math.radians(float(rotation))
             hatch.GradientCentered = bool(centered)
-            first, second = doc.Application.GetInterfaceObject("AutoCAD.AcCmColor.25"), None
+            first = _new_color(doc.Application)
             first.SetRGB(*rgb1)
             hatch.GradientColor1 = first
-            second = doc.Application.GetInterfaceObject("AutoCAD.AcCmColor.25")
+            second = _new_color(doc.Application)
             second.SetRGB(*rgb2)
             hatch.GradientColor2 = second
             return {
@@ -7116,6 +7153,8 @@ class ComBackend(ComCheckpoints, AutoCADBackend):
                 except Exception as exc:
                     log.debug("SummaryInfo.Comments write failed: %s", exc)
             code = self._AC_SAVEAS_TEMPLATE if suffix == ".dwt" else self._AC_SAVEAS_DXF
+            if suffix == ".dwt" and _before_2018(doc):
+                code = 62  # ac2013_Template
             doc.SaveAs(path, code)
             self._rekey_bound_sync(doc)
             return {
