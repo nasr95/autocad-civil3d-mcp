@@ -220,7 +220,7 @@ claude plugin install autocad-civil3d-mcp@autocad-civil3d
 
 | ما تم | النتيجة |
 |---|---|
-| اختبارات الخادم الآلية | نجح 8027 اختبارًا من 8029، والاثنان الباقيان يفشلان أيضًا في المشروع الأصلي على جهاز الاختبار بسبب إصدارات المكتبات |
+| اختبارات الخادم الآلية | نجح 8033 اختبارًا من 8035، والاثنان الباقيان يفشلان أيضًا في المشروع الأصلي على جهاز الاختبار بسبب إصدارات المكتبات |
 | بناء الإضافة لإصداري 2026 و2027 | تم |
 | اختبارات أكواد الإضافة | نجحت كلها، وعددها 62 |
 | التشغيل داخل Civil 3D 2027 | نجح تشغيل 47 أداة على رسم فارغ: أسطح ومحور وقطاع وتقسيم أرض ومجسم وفراغ وبلاطة وتراجع |
@@ -394,7 +394,7 @@ Give clear numbers, and name the layer or object when you can. Requests marked (
 
 | Item | Result |
 |---|---|
-| Automated server tests | 8027 of 8029 passed. The other two also fail in the original project on the test computer, because of library versions |
+| Automated server tests | 8033 of 8035 passed. The other two also fail in the original project on the test computer, because of library versions |
 | Plugin build for 2026 and 2027 | Done |
 | Plugin code tests | All 62 passed |
 | Running inside Civil 3D 2027 | 47 tools worked on an empty drawing: surface, alignment, profile, land subdivision, solid, space, slab and undo |

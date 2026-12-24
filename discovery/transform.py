@@ -454,6 +454,10 @@ class CadSearchTransform(BM25SearchTransform):
         indexed = [tool for tool in tools if tool.name not in own]
         tools = [*indexed, *(tool for tool in tools if tool.name in own)]
         self._ensure_index(indexed)
+        if not query.isascii():  # the index and the aliases are English
+            from civil3d.ranking import english
+
+            query = english(query)
 
         ranked = self._index.query(query, len(indexed))
         bm25_points = {position: 1.0 / (1.0 + rank) for rank, position in enumerate(ranked)}

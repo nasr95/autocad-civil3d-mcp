@@ -30,6 +30,7 @@ AutoCAD MCP Pro, whose version numbers this project does not continue.
 
 ### Changed
 
+- `search_tools` understands common Arabic drafting and civil words for every tool, not only the plugin's.
 - `CIVIL3D_MCP_READ_ONLY=1` makes the whole server read-only.
 - The package is installed from GitHub; it is not on PyPI.
 - With `PLUGIN_TOOLS=auto` the plugin tools are listed only when AutoCAD 2026 or later is installed.

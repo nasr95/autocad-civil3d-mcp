@@ -238,3 +238,25 @@ async def test_a_headless_session_is_told_to_open_civil():
     async with Client(_served(NS(name="ezdxf"))) as client:
         got = await client.call_tool("civil_status", {}, raise_on_error=False)
     assert got.is_error and "needs a running Civil 3D" in got.content[0].text
+
+
+@pytest.mark.parametrize(
+    ("query", "tool"),
+    [
+        ("إنشاء سطح من نقاط", "civil_surface_create"),
+        ("احسب كميات الحفر والردم", "civil_volume_surface_create"),
+        ("محور الطريق", "civil_alignment_from_polyline"),
+        ("قطاع طولي من السطح", "civil_profile_from_surface"),
+        ("ارسم دائرة", "entity_create_circle"),
+        ("طباعة اللوحات", "batch_plot"),
+    ],
+)
+def test_arabic_requests_find_them_without_the_plugin(query, tool, monkeypatch):
+    import server
+    from discovery.aliases import PLUGIN_ALIASES, ToolAliases
+    from discovery.transform import CadSearchTransform
+
+    for spec in ct.TOOLS:  # as server.py registers them
+        monkeypatch.setitem(PLUGIN_ALIASES, spec.name, ToolAliases(synonyms=spec.synonyms))
+    tools = [*server._local_tool_components(), *(ct.as_tool(spec, None) for spec in ct.TOOLS)]
+    assert tool in [t.name for t in CadSearchTransform().rank(tools, query).hits]

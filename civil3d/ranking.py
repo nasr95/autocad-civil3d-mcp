@@ -28,7 +28,7 @@ _ALSO = {
     "colour": "color", "slope": "grading", "water": "pressure", "main": "pressure",
 }  # fmt: skip
 
-#: Arabic request words -> the words the tools use (without the article, see ``_english``).
+#: Arabic request words -> the words the tools use (without the article, see ``english``).
 _ARABIC = {
     "سطح": "surface", "منسوب": "elevation level", "مناسيب": "elevations levels", "كنتور": "contours",
     "محور": "alignment", "طريق": "road", "قطاع": "section profile", "طولي": "profile", "عرضي": "section",
@@ -40,11 +40,14 @@ _ARABIC = {
     "تشطيبات": "material", "مواد": "material", "ارتداد": "setbacks", "ارتدادات": "setbacks", "جدول": "table",
     "حائط": "wall", "باب": "door", "شباك": "window", "سقف": "roof", "سلم": "stair", "رامب": "ramp",
     "استيراد": "import", "تصدير": "export", "طباعة": "plot", "مجسم": "solid", "معايير": "standards",
+    "خط": "line", "خطوط": "lines", "دائرة": "circle", "مستطيل": "rectangle", "مضلع": "polyline", "نص": "text",
+    "طبقة": "layer", "طبقات": "layers", "ابعاد": "dimension", "تهشير": "hatch", "هاتش": "hatch", "مساحة": "area",
+    "لوحة": "layout", "لوحات": "layouts", "حجم": "volume", "محاور": "alignments", "اسطح": "surfaces",
     "ارسم": "create", "اعمل": "create", "انشاء": "create", "احذف": "delete", "تحقق": "check", "راجع": "check",
 }  # fmt: skip
 
 
-def _english(query: str) -> str:
+def english(query: str) -> str:
     """The query with every known Arabic word replaced by the tools' own words."""
     out = []
     for word in re.findall(r"[^\W_]+", query):
@@ -88,7 +91,7 @@ def learn(tools: Iterable[tuple[str, str]]) -> None:
 
 
 def score(name: str, pack: str, query: str) -> float:
-    query = query if query.isascii() else _english(query)
+    query = query if query.isascii() else english(query)
     asked = list(dict.fromkeys(_words(query)))
     if not asked or name not in _TOOLS:
         return 0.0
