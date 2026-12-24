@@ -16,11 +16,15 @@
 
 > **توضيح للأمانة:** لم تُبنَ هذه الأداة من الصفر. تم بناؤها وفقًا لأدوات وخوادم MCP موجودة أصلًا ومفتوحة المصدر، وهي [AutoCAD MCP Pro](https://github.com/U-C4N/Autocad-MCP) و[Civil 3D MCP](https://github.com/ctrlxbruce/Autocad-Civil3D-MCP) و[Nodal.AcadMcp](https://github.com/ed-fos/autocad-mcp). وعملنا فيها هو المقارنة بينها ودمجها في أداة واحدة، والبحث بالعربية، وتوحيد الحماية والتركيب.
 
-## تجربة حقيقية داخل Civil 3D 2027
+## من أول كروكي وإسكتش لحد آخر تفصيلة
 
-[![تجربة حقيقية: من طلب مكتوب إلى تقسيم أرض وحساب حفر وردم](docs/assets/demo.gif)](https://github.com/nasr95/autocad-civil3d-mcp/releases/download/v0.0.0/demo-civil3d-2027.mp4)
+[![حي سكني كامل من التخطيط إلى التسوية داخل Civil 3D 2027](docs/assets/demo.webp)](https://github.com/nasr95/autocad-civil3d-mcp/releases/download/v0.0.0/demo-civil3d-2027.mp4)
 
-طلب مكتوب نفذه Claude Opus من خلال الأداة على أرض تدريبية: 10 قطع مساحة كل منها 720 م²، وسطح أرض طبيعية وسطح تصميم، ثم الحفر 5,434.27 م³ والردم 1,848.67 م³. الأرقام مقروءة من الرسم ومطابقة لحساب مستقل. التنفيذ من أول أمر إلى الحفظ أخذ 53 ثانية، وسرعة العرض معدلة للشرح. [الفيديو كاملًا](https://github.com/nasr95/autocad-civil3d-mcp/releases/download/v0.0.0/demo-civil3d-2027.mp4).
+حي سكني على 22.96 هكتار حول بحيرة، نفذه Claude Opus من خلال الأداة داخل Civil 3D 2027 على أرض تدريبية: شوارع وحدائق و102 قطعة متوسط مساحتها 708.9 م²، وفيلات وعمارات ومسجد ومدرسة، ثم سطح الأرض الطبيعية وسطح التصميم.
+
+التصميم الأول كان حفره 80,477 م³ وردمه 159,289 م³. وبعد تنزيله 36 سم أصبح الحفر 114,861 م³ والردم 114,869 م³، والأرقام مقروءة من الرسم.
+
+للأمانة: حسب Claude إحداثيات التخطيط بكود Python ثم رسمها بالأداة في 111 نداء زمنها 112 ثانية. سرعة العرض معدلة للشرح، والمشهد ثلاثي الأبعاد إظهار في Blender من إحداثيات الرسم نفسها. [الفيديو كاملًا](https://github.com/nasr95/autocad-civil3d-mcp/releases/download/v0.0.0/demo-civil3d-2027.mp4).
 
 **الإصدار: ألفا 0.0، وهو أول نشر للأداة.** الرجاء تجربته على نسخة من الرسم وليس على الملف الأصلي، حتى تكتمل اختبارات الأداة تمامًا.
 
@@ -40,7 +44,7 @@ Merged and developed by the servant of Allah **Mohamed Mahmoud Nasrallah** ([nas
 
 > **Please note:** this tool was not built from zero. It is built on existing open source MCP servers: [AutoCAD MCP Pro](https://github.com/U-C4N/Autocad-MCP), [Civil 3D MCP](https://github.com/ctrlxbruce/Autocad-Civil3D-MCP) and [Nodal.AcadMcp](https://github.com/ed-fos/autocad-mcp). Our work is comparing them, merging them into one tool, adding the Arabic search, and unifying the safety rules and the installation.
 
-**Real run in Civil 3D 2027.** The animation above is one written request carried out by Claude Opus through this tool on a training site: 10 plots of 720 m² each, an existing and a design surface, then 5,434.27 m³ of cut and 1,848.67 m³ of fill. The figures are read from the drawing and match a separate calculation. The run took 53 seconds from the first command to the save, and the playback speed is adjusted for the explanation. [Full video](https://github.com/nasr95/autocad-civil3d-mcp/releases/download/v0.0.0/demo-civil3d-2027.mp4).
+**From the first sketch to the last detail.** The animation above is a neighbourhood of 22.96 hectares around a lake, carried out by Claude Opus through this tool in Civil 3D 2027 on a training site: streets, parks, 102 plots averaging 708.9 m², villas, apartment blocks, a mosque and a school, then an existing and a design surface. The first design had 80,477 m³ of cut and 159,289 m³ of fill. Lowering it by 36 cm gave 114,861 m³ of cut and 114,869 m³ of fill. The figures are read from the drawing. Claude computed the layout coordinates with Python code, then drew them through the tool in 111 calls that took 112 seconds. The playback speed is adjusted for the explanation, and the 3D scene is a Blender visualisation of the same coordinates. [Full video](https://github.com/nasr95/autocad-civil3d-mcp/releases/download/v0.0.0/demo-civil3d-2027.mp4).
 
 **Version: Alpha 0.0, the first release of the tool.** Please try it on a copy of your drawing, not on the original file, until its testing is complete.
 
@@ -286,6 +290,7 @@ claude plugin install autocad-civil3d-mcp@autocad-civil3d
 - البريد: nasrallah1995@outlook.com
 - الحساب على GitHub: [nasr95](https://github.com/nasr95)
 - LinkedIn: [nasr95](https://www.linkedin.com/in/nasr95/)
+- صفحة الأداة على [Glama](https://glama.ai/mcp/servers/nasr95/autocad-civil3d-mcp): لتصفح الأدوات قبل التثبيت
 
 الأداة مجانية ومتاحة للجميع، وتفاصيل الرخص في ملف [NOTICE](NOTICE). ولا علاقة لها بشركة Autodesk.
 
@@ -478,5 +483,6 @@ This project is built on [AutoCAD MCP Pro](https://github.com/U-C4N/Autocad-MCP)
 - Email: nasrallah1995@outlook.com
 - GitHub: [nasr95](https://github.com/nasr95)
 - LinkedIn: [nasr95](https://www.linkedin.com/in/nasr95/)
+- Tool page on [Glama](https://glama.ai/mcp/servers/nasr95/autocad-civil3d-mcp): browse the tools before you install
 
 The tool is free for everyone. It is not affiliated with Autodesk.
