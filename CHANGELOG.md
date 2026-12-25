@@ -5,12 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.0.1] - 2026-12-25
+
+### Added
+
+- The `site-grading` skill has a table of level marks in English and Arabic (EG, CL, HP, LP, BC, TC, PL, FGL, FFL),
+  the order in which they are derived from the street to the floor, and the check of the longitudinal slope along each
+  street axis.
 
 ### Fixed
 
 - A surface, profile, alignment or point made by a `civil_*` tool now shows at once. Civil 3D did not
   repaint its view after a change made over COM, so the result stayed hidden until the next command.
+- `civil_profile_create` and `civil_profile_info` take the end station that `civil_alignment_list` reports. It is
+  rounded, and a station a fraction of a millimetre past the end was refused.
+
+### Not in 0.0.1
+
+- The items listed under "Not in 0.0" below.
+- `entity_delete_many` still refuses Civil 3D objects such as surfaces: its check reads a DXF copy, which leaves them out.
 
 ## [0.0.0] - 2026-12-24
 

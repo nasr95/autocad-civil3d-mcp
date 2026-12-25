@@ -36,6 +36,8 @@ _SURFACE_TYPES = {1: "grid", 2: "tin", 3: "grid_volume", 4: "tin_volume"}
 _PROFILE_TYPES = {1: "existing_ground", 2: "finished_ground", 3: "superimposed"}
 _BOUNDARY_TYPES = {"show": 1, "hide": 2, "outer": 4, "data_clip": 8}
 _TANGENT = 1
+#: Stations are reported rounded, so a reported end station may lie this far past the real one.
+_STATION_ROUNDING = 1e-3
 
 Point2 = Annotated[list[float], Field(min_length=2, max_length=2)]
 Point3 = Annotated[list[float], Field(min_length=3, max_length=3)]
@@ -349,10 +351,14 @@ def _do_profile_info(
     row = {"ok": True, "alignment": alignment, **_profile_row(chosen)}
     if stations:
         low, high = chosen.StartingStation, chosen.EndingStation
-        wrong = [s for s in stations if not low - 1e-6 <= s <= high + 1e-6]
+        wrong = [
+            s for s in stations if not low - _STATION_ROUNDING <= s <= high + _STATION_ROUNDING
+        ]
         if wrong:
             raise ValueError(f"stations outside {_r(low)} to {_r(high)}: {wrong[:10]}")
-        row["elevations"] = [{"station": s, "z": _r(chosen.ElevationAt(s))} for s in stations]
+        row["elevations"] = [
+            {"station": s, "z": _r(chosen.ElevationAt(min(max(s, low), high)))} for s in stations
+        ]
     return row
 
 
@@ -581,13 +587,13 @@ def _do_profile_create(
     _free(list(_items(axis.Profiles)), name, "profile")
     ordered = sorted(pvis)
     low, high = axis.StartingStation, axis.EndingStation
-    if ordered[0][0] < low - 1e-6 or ordered[-1][0] > high + 1e-6:
+    if ordered[0][0] < low - _STATION_ROUNDING or ordered[-1][0] > high + _STATION_ROUNDING:
         raise ValueError(f"stations must be between {_r(low)} and {_r(high)}")
     if any(b[0] - a[0] < 1e-6 for a, b in zip(ordered, ordered[1:], strict=False)):
         raise ValueError("two PVIs have the same station")
     made = axis.Profiles.Add(name, 2, _style(c.db.LandProfileStyles, style, "profile style"))
     for station, elevation in ordered:
-        made.PVIs.Add(station, elevation, _TANGENT, 0.0, 0.0)
+        made.PVIs.Add(min(max(station, low), high), elevation, _TANGENT, 0.0, 0.0)
     return {"ok": True, "alignment": axis.Name, **_profile_row(made)}
 
 

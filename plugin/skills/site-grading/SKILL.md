@@ -32,6 +32,32 @@ Sort every level into three lists before designing: **fixed** (existing roads, m
 (what you decide and others follow: FFL, entrances, inlets) and **flexible** (lawns and banks, which absorb the
 differences). Change flexible levels first and fixed ones never.
 
+### Level marks
+
+Use one mark for one meaning on every sheet, and put this table in the legend.
+
+| Mark | Meaning | بالعربي |
+|---|---|---|
+| EG (or NGL) | Existing ground, read from the survey surface | منسوب الأرض الطبيعية |
+| CL | Road centreline, read from the design profile | محور الطريق |
+| HP, LP | High and low point of a street profile; every LP needs a storm inlet | نقطة عليا، نقطة دنيا |
+| BC, TC | Bottom and top of curb | أسفل البردورة، أعلى البردورة |
+| PL | Property line, at the back of the sidewalk | حد الملكية |
+| FGL | Finished ground level | منسوب الأرض النهائية |
+| FFL | Finished floor level, the ±0.00 of the building | منسوب تشطيب الدور الأرضي |
+
+Slopes have names too: **longitudinal** along the axis (الميل الطولي), **cross slope** across the carriageway
+(الميل العرضي). An arrow always points down the slope.
+
+Derive the levels in this order, never from the building back to the street:
+
+1. CL from the street profile.
+2. BC = CL - cross slope x half the carriageway.
+3. TC = BC + curb height.
+4. PL = TC + sidewalk slope x sidewalk width.
+5. FGL at the building = the highest PL in front of the plot + yard slope x distance to the building.
+6. FFL = FGL + the floor height above ground, then round it and check the step at every entrance.
+
 ## 2. Concept before levels
 
 Put this on one sheet and get the user's yes. A precise model of a wrong concept is still wrong.
@@ -61,6 +87,10 @@ Put this on one sheet and get the user's yes. A precise model of a wrong concept
 2. Give the kerb lines their levels: `c3d_grading_set_slope` on a 3D polyline or feature line, with a start level and a
    slope or an end level.
 3. Check them with `c3d_grading_segments` against the smallest and largest slope.
+
+Read the longitudinal slope **along each axis**, not the slope of the surface under it. A mass grading surface can fall
+well toward the outlet while a street that follows the contours lies almost level. Make the profile keep the least
+slope between one high point and the next low point.
 
 At a junction all streets must agree on one level. Fix the main street first and bring the side street to it.
 
@@ -160,5 +190,7 @@ foundations unless they were modelled.
 
 `civil_surface_create`, `civil_surface_add_data`, `civil_surface_elevations`, `civil_profile_from_surface`,
 `civil_profile_create` and `civil_volume_surface_create` cover the surfaces, profiles and volumes. Work out slopes from
-levels read at two points: difference in level / distance x 100. The plot level, pad and water path tools are not
+levels read at two points: difference in level / distance x 100. For streets: `civil_alignment_from_polyline` for each
+axis, `civil_profile_from_surface` for its ground line, `civil_profile_create` for the design line, then
+`civil_profile_info` with the PVI stations gives the levels to work out every longitudinal slope. The plot level, pad and water path tools are not
 available there; say so instead of guessing.

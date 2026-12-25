@@ -154,6 +154,12 @@ def test_a_design_profile_has_tangent_pvis_in_station_order(civil):
     assert civil.sent == [(0, 1, 1, 0.0, 0.0), (90, 2, 1, 0.0, 0.0)]
 
 
+def test_the_rounded_end_station_a_tool_reported_is_taken(civil):
+    civil.db.AlignmentsSiteless[0].EndingStation = 99.99997
+    ct._do_profile_create(civil, "FG", "Road", [[0, 1], [100.0, 2]])
+    assert civil.sent[-1] == (99.99997, 2, 1, 0.0, 0.0)
+
+
 @pytest.mark.parametrize("pvis", [[[0, 1], [500, 2]], [[5, 1], [5, 2]]])
 def test_a_wrong_station_is_refused(civil, pvis):
     with pytest.raises(ValueError, match="station"):
