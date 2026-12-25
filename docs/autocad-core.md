@@ -22,7 +22,7 @@ Live through COM on Windows, or headless through ezdxf anywhere — one typed co
 
 </div>
 
-> **v0.0 release snapshot:** 260 tools · 13 resources · 5 prompt templates · 8050 collected tests.
+> **v0.0 release snapshot:** 260 tools · 13 resources · 5 prompt templates · 8051 collected tests.
 > 260 is the **registered** count. Since 1.8.0 a default install lists six over `tools/list`
 > (`DISCOVERY_MODE=search`: `search_tools`, `describe_tool`, `call_tool` and the three
 > `DISCOVERY_PINNED` tools), and every tool the profile and packs allow stays callable by name;
