@@ -333,6 +333,7 @@ claude plugin install urban-cad-civil3d-mcp@urban-cad-civil3d
 - البريد: nasrallah1995@outlook.com
 - الحساب على GitHub: [nasr95](https://github.com/nasr95)
 - LinkedIn: [nasr95](https://www.linkedin.com/in/nasr95/)
+- موقعي ومعرض أعمالي: [nasrallahurban.pages.dev](https://nasrallahurban.pages.dev)
 - صفحة الأداة على [Glama](https://glama.ai/mcp/servers/nasr95/Urban-Cad_Civil3D-MCP): لتصفح الأدوات قبل التثبيت
 
 الأداة مجانية ومتاحة للجميع، وتفاصيل الرخص في ملف [NOTICE](NOTICE). ولا علاقة لها بشركة Autodesk ولا بمؤسسة Blender.
@@ -557,6 +558,7 @@ This project is built on [AutoCAD MCP Pro](https://github.com/U-C4N/Autocad-MCP)
 - Email: nasrallah1995@outlook.com
 - GitHub: [nasr95](https://github.com/nasr95)
 - LinkedIn: [nasr95](https://www.linkedin.com/in/nasr95/)
+- Portfolio: [nasrallahurban.pages.dev](https://nasrallahurban.pages.dev)
 - Tool page on [Glama](https://glama.ai/mcp/servers/nasr95/Urban-Cad_Civil3D-MCP): browse the tools before you install
 
 The tool is free for everyone. It is not affiliated with Autodesk or the Blender Foundation.
