@@ -3,4 +3,4 @@ using System.Reflection;
 [assembly: AssemblyTitle("Civil3DMcp")]
 [assembly: AssemblyVersion("0.0.0.0")]
 [assembly: AssemblyFileVersion("0.0.0.0")]
-[assembly: AssemblyInformationalVersion("0.0.1")]
+[assembly: AssemblyInformationalVersion("0.0.2")]

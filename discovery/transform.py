@@ -273,6 +273,7 @@ class CadSearchTransform(BM25SearchTransform):
             ``describe_tool``. The pack table lives in ``server.py``, which
             imports this module, so it is handed in rather than imported;
             without it ``pack`` is ``None``.
+        civil: Whether Civil 3D tools are in the catalog, so ``search_tools`` says so.
     """
 
     def __init__(
@@ -287,7 +288,10 @@ class CadSearchTransform(BM25SearchTransform):
         pack_of: Callable[[str], str | None] | None = None,
         search_result_serializer: SearchResultSerializer | None = None,
         score_of: Callable[[Tool, str], float | None] | None = None,
+        civil: bool = False,
     ) -> None:
+        #: True while Civil 3D tools are registered: ``search_tools`` names them only then.
+        self._civil = civil
         #: ``(tool, query) -> score`` for a tool ranked by its own rule (the plugin's, ``civil3d/ranking.py``), or
         #: None for one the BM25 index ranks. Those tools stay out of the index, so adding hundreds of them moves
         #: no BM25 position of the server's own.
@@ -510,27 +514,43 @@ class CadSearchTransform(BM25SearchTransform):
         transform = self
         default_limit = self._max_results
 
-        # 1.8-11: the synthetic texts are the whole idle cost of search mode, so
-        # each is one line (all of them together under 1,000 characters,
-        # tests/test_discovery_transform.py) and the schema carries no wire noise.
+        # The synthetic texts are the whole idle cost of search mode, so the
+        # schema carries no wire noise and the texts have a ceiling
+        # (tests/test_discovery_transform.py). One line each until 0.0.1; 0.0.2
+        # says when to use each tool, what it returns and how it fails.
         async def search_tools(
-            query: str,
+            query: Annotated[
+                str,
+                Field(
+                    description="The job in plain words, English or Arabic, or an AutoCAD "
+                    "command name such as FILLET"
+                ),
+            ],
             limit: int = default_limit,
             risk: Annotated[
                 Literal["any", "write", "read"],
-                Field(description="any|write|read; filtered hits are reported"),
+                Field(
+                    description="Highest risk to list: read (queries only), write (no deletes) "
+                    "or any; matches left out are named"
+                ),
             ] = "any",
             ctx: Context = None,  # type: ignore[assignment]
         ) -> Any:
-            """Find tools for a job, in English or as an AutoCAD command (FILLET, QSELECT)."""
             visible = await transform._get_visible_tools(ctx)
             outcome = transform.rank(visible, query, limit=limit, risk=risk)
             return await transform.render(outcome)
 
-        tool = _lean(Tool.from_function(fn=search_tools, name=self._search_tool_name))
+        tool = _lean(
+            Tool.from_function(
+                fn=search_tools,
+                name=self._search_tool_name,
+                description=_SEARCH_TEXT.format(civil=_SEARCH_CIVIL if self._civil else ""),
+                annotations=ToolAnnotations(readOnlyHint=True),
+            )
+        )
         # Written here, not in the annotation: the default is this instance's.
         tool.parameters["properties"]["limit"]["description"] = (
-            f"default {default_limit}, max {MAX_SEARCH_LIMIT}"
+            f"Most matches to return, default {default_limit}, max {MAX_SEARCH_LIMIT}"
         )
         return tool
 
@@ -551,11 +571,18 @@ class CadSearchTransform(BM25SearchTransform):
         transform = self
 
         async def call_tool(
-            name: str,
-            arguments: dict[str, Any] | None = None,
+            name: Annotated[
+                str, Field(description="Exact tool name from search_tools, e.g. entity_fillet")
+            ],
+            arguments: Annotated[
+                dict[str, Any] | None,
+                Field(
+                    description="The target tool's arguments as one object matching its schema; "
+                    "omit when it requires none"
+                ),
+            ] = None,
             ctx: Context = None,  # type: ignore[assignment]
         ) -> ToolResult:
-            """Call a tool found by search_tools with its arguments."""
             if name in transform.synthetic_names:
                 raise ValueError(
                     f"'{name}' is a synthetic search tool and cannot be called via the "
@@ -563,7 +590,15 @@ class CadSearchTransform(BM25SearchTransform):
                 )
             return await ctx.fastmcp.call_tool(name, arguments)
 
-        return _lean(Tool.from_function(fn=call_tool, name=self._call_tool_name))
+        # destructiveHint as the target may be: the protocol's own default, said aloud.
+        return _lean(
+            Tool.from_function(
+                fn=call_tool,
+                name=self._call_tool_name,
+                description=_CALL_TEXT,
+                annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=True),
+            )
+        )
 
     # ------------------------------------------------------------------
     # The synthetic describe tool
@@ -573,21 +608,59 @@ class CadSearchTransform(BM25SearchTransform):
         return self._synthetic(self._describe_tool_name, lambda: _describe_tool_for(self))
 
 
+# The listed texts of the synthetic tools: what the tool does, when to use it and
+# when another one fits, what comes back, how it fails. Each claim is held by
+# tests/test_discovery_transform.py on a real call.
+_SEARCH_TEXT = (
+    "Search this server's full tool catalog for a job. Start here when no tool in your list "
+    "does it: the catalog covers files, drawing and editing, layers, blocks, dimensions, "
+    "layouts, PDF and DXF export and drawing checks{civil}. Returns one line per match with its "
+    "risk (read, write or destructive), purpose and required parameters, or says that nothing "
+    "matched. Next, describe_tool gives a match's optional parameters and call_tool runs it."
+)
+_SEARCH_CIVIL = ", and Civil 3D surfaces, alignments, profiles, grading and land subdivision"
+_CALL_TEXT = (
+    "Run one catalog tool by name and return its own result. Use it for a tool found with "
+    "search_tools; call a tool already in your list directly, and use cad_batch for several "
+    "calls at once. The effect is the target's: a read tool changes nothing, a write or "
+    "destructive one changes the drawing. Arguments are checked first. A failure returns kind, "
+    "hint and retryable; an unknown name runs nothing."
+)
+_DESCRIBE_TEXT = (
+    "Read the complete definition of catalog tools before calling them: input schema with "
+    "optional parameters and defaults, risk, examples and matching AutoCAD commands. {when} Pass "
+    "exactly one of name (returns one card) or names (returns the cards under tools, in order). "
+    "One unknown name fails the whole request."
+)
+_DESCRIBE_AFTER_SEARCH = "Use it after search_tools, whose matches list required parameters only."
+_DESCRIBE_AFTER_LISTING = (
+    "Use it for a listed tool whose description ends in 'Details: describe_tool.'"
+)
+
+
 def _describe_tool_for(transform: Any) -> Tool:
     """The ``describe_tool`` a transform lists: its catalog, its pack table.
 
     ``transform`` is a :class:`CatalogTransform` carrying ``synthetic_names``,
     ``_describe_tool_name`` and ``_pack_of`` - :class:`CadSearchTransform` in
     search mode, :class:`DetailsTransform` in ``off`` mode. One body for both,
-    so the card a client reads never depends on the mode.
+    so the card a client reads never depends on the mode; only the sentence that
+    says when to use it does, as ``off`` mode lists no ``search_tools``.
     """
 
     async def describe_tool(
-        name: str | None = None,
-        names: Annotated[list[str] | None, Field(max_length=MAX_DESCRIBE_NAMES)] = None,
+        name: Annotated[
+            str | None, Field(description="One exact tool name, e.g. entity_fillet")
+        ] = None,
+        names: Annotated[
+            list[str] | None,
+            Field(
+                max_length=MAX_DESCRIBE_NAMES,
+                description=f"Several exact tool names, up to {MAX_DESCRIBE_NAMES}, instead of name",
+            ),
+        ] = None,
         ctx: Context = None,  # type: ignore[assignment]
     ) -> dict[str, Any]:
-        """Full schema, risk and examples of a tool (name) or several (names)."""
         if (name is None) == (names is None):
             raise ValueError(
                 "describe_tool: pass exactly one of `name` (one tool) or `names` "
@@ -626,6 +699,11 @@ def _describe_tool_for(transform: Any) -> Tool:
         Tool.from_function(
             fn=describe_tool,
             name=transform._describe_tool_name,
+            description=_DESCRIBE_TEXT.format(
+                when=_DESCRIBE_AFTER_SEARCH
+                if isinstance(transform, CadSearchTransform)
+                else _DESCRIBE_AFTER_LISTING
+            ),
             annotations=ToolAnnotations(readOnlyHint=True),
         )
     )

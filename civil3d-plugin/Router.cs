@@ -69,7 +69,7 @@ namespace Civil3DMcp
                 // (an older plugin would ignore dry_run and run the tool for real).
                 return Ok(new
                 {
-                    pong = true, tools = Count + Nodal.AcadMcp.Addin.NodalHost.Count, version = "0.0.1", port = PluginEntry.Port, pid = Environment.ProcessId,
+                    pong = true, tools = Count + Nodal.AcadMcp.Addin.NodalHost.Count, version = "0.0.2", port = PluginEntry.Port, pid = Environment.ProcessId,
                     features = new[] { "drawing_lock", "preview", "request_id", "edit_permission", "image", "nodal" },
                     edit_permission = EditPermission.Enabled ? "asks once per drawing" : "off (CIVIL3D_MCP_ASK=0)"
                 });

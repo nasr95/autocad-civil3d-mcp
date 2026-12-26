@@ -103,6 +103,7 @@ def test_the_table_declares_every_kind_once_with_a_known_category():
         "lisp_not_executed",
         "cad_connection_lost",
         "seat_shared",
+        "no_document",
     ):
         assert kind in errors.ERROR_KINDS, kind
     assert server.BATCH_ERROR_KINDS == errors.ERROR_KINDS
@@ -942,3 +943,27 @@ def test_seat_shared_classifies_by_type_through_the_wrap():
     assert errors.classify(RuntimeError("Another MCP server shares this AutoCAD"))["kind"] == (
         "failed"
     ), "typed, never read off the text"
+
+
+@pytest.mark.asyncio
+async def test_a_call_with_no_drawing_open_says_so_on_every_route(monkeypatch):
+    """It read ``failed`` / ``geometry`` / "check the drawing" up to 0.0.1, on the
+    first call a new user makes. The words of the message are unchanged."""
+    monkeypatch.setenv("AUTOCAD_MCP_BACKEND", "ezdxf")
+    async with Client(server.mcp) as connected:
+        _, direct = await _error(connected, "drawing_info", {})
+        _, proxied = await _error(connected, "call_tool", {"name": "layer_list"})
+        step = await _step_error(connected, "entity_list", {})
+    for payload in (direct, proxied, step):
+        assert payload["kind"] == "no_document"
+        assert payload["category"] == "input" and payload["retryable"] is False
+        assert "drawing_new" in payload["hint"] and "drawing_open" in payload["hint"]
+        assert payload["message"].startswith("No document open.")
+    assert errors.retryable_for("no_document", "refused") is False
+
+
+def test_the_live_no_drawing_error_is_the_same_kind():
+    exc = errors.NoDocumentOpenError("No drawing is open in AutoCAD.")
+    assert isinstance(exc, RuntimeError)
+    assert errors.classify(exc)["kind"] == "no_document"
+    assert errors.classify(RuntimeError("No document open."))["kind"] == "failed", "by type"

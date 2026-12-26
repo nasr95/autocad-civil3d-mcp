@@ -31,7 +31,7 @@ from typing import Any
 
 import config
 from engineering import measure
-from engineering.errors import DimensionRenderError, EntityNotFoundError
+from engineering.errors import DimensionRenderError, EntityNotFoundError, NoDocumentOpenError
 
 from . import dwg_read, lineage, ocs
 from .atomic_write import atomic_write_dxf, file_sha256, resolve_pending
@@ -232,6 +232,8 @@ _UNSAVED_SYSVARS: frozenset[str] = frozenset(
 _HEADER_DEGREE_SYSVARS: frozenset[str] = frozenset({"ANGBASE"})
 
 log = logging.getLogger(__name__)
+
+_NO_DOCUMENT = "No document open. Call drawing_new() or drawing_open() first."
 
 
 def _new_agg_figure(*, figsize=None, dpi=100):
@@ -2378,7 +2380,7 @@ class EzdxfBackend(EzdxfCheckpoints, EzdxfChangeSets, AutoCADBackend):
         """Registry key for ``None`` (the active document), a key, a path or a basename."""
         if name_or_path is None:
             if self._active_key is None:
-                raise RuntimeError("No document open. Call drawing_new() or drawing_open() first.")
+                raise NoDocumentOpenError(_NO_DOCUMENT)
             return self._active_key
         if not isinstance(name_or_path, str):
             raise TypeError(f"name_or_path must be a string, got {type(name_or_path).__name__}")
@@ -2515,7 +2517,7 @@ class EzdxfBackend(EzdxfCheckpoints, EzdxfChangeSets, AutoCADBackend):
 
     def _require_doc(self):
         if self._doc is None:
-            raise RuntimeError("No document open. Call drawing_new() or drawing_open() first.")
+            raise NoDocumentOpenError(_NO_DOCUMENT)
         return self._doc
 
     def _require_block(self, name):
@@ -7834,9 +7836,10 @@ class EzdxfBackend(EzdxfCheckpoints, EzdxfChangeSets, AutoCADBackend):
     async def layer_delete(self, name) -> dict:
         def _sync():
             doc = self._require_doc()
-            if name in doc.layers:
-                doc.layers.remove(name)
-                self._mark_dirty()
+            if name not in doc.layers:
+                raise RuntimeError(f"Layer '{name}' not found.")
+            doc.layers.remove(name)
+            self._mark_dirty()
             return {"ok": True, "deleted": name}
 
         return await self._async(_sync)

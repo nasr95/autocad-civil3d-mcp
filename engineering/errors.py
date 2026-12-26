@@ -67,6 +67,7 @@ __all__ = [
     "LispNotExecutedError",
     "LispRuntimeError",
     "ModelDriftError",
+    "NoDocumentOpenError",
     "PathRefusedError",
     "PolicyRefusedError",
     "REVISE_KINDS",
@@ -189,6 +190,9 @@ ERROR_KINDS = BATCH_KINDS_1_7 + (
     # AutoCAD (SeatSharedError). The newest kind; it sits before the #29 pair
     # only because tests/test_com_lisp_result.py pins that pair last.
     "seat_shared",
+    # 0.0.2: a tool that needs a drawing, called with none open
+    # (NoDocumentOpenError). It read as ``failed`` ("check the drawing").
+    "no_document",
     # #29: system_run_lisp on COM - the expression raised (LispRuntimeError),
     # or AutoCAD never ran it and the sentinel is still in USERS1.
     "lisp_runtime_error",
@@ -324,6 +328,9 @@ ERROR_TABLE: dict[str, KindSpec] = {
         True,
         "AutoCAD closed, restarted or dropped the connection; the next call reattaches.",
     ),
+    "no_document": KindSpec(
+        "input", False, "No drawing is open; call drawing_new or drawing_open first."
+    ),
     "seat_shared": KindSpec(
         "policy", False, "Another MCP server shares this AutoCAD; close it or set CAD_SEAT=warn."
     ),
@@ -371,6 +378,13 @@ class EntityNotFoundError(RuntimeError):
     def __init__(self, handle, message: str | None = None):
         self.handle = str(handle)
         super().__init__(message or f"Entity with handle '{handle}' not found.")
+
+
+class NoDocumentOpenError(RuntimeError):
+    """A tool that needs a drawing was called with none open: nothing was read
+    or written. A ``RuntimeError`` with the text both engines raised before it."""
+
+    kind = "no_document"
 
 
 class ApplicationBusyError(RuntimeError):
@@ -1035,6 +1049,7 @@ def classify(exc: BaseException) -> dict:
         CadNotRunningError,
         CadConnectionLostError,
         EntityNotFoundError,
+        NoDocumentOpenError,
         InvalidArgsError,
         DimensionRenderError,
         LispRuntimeError,

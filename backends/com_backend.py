@@ -38,6 +38,7 @@ from engineering.errors import (
     EntityNotFoundError,
     LispNotExecutedError,
     LispRuntimeError,
+    NoDocumentOpenError,
     classify,
 )
 from engineering.measure import is_self_intersecting, polygon_area_perimeter
@@ -874,7 +875,9 @@ def _acad_doc():
     try:
         app = _acad_app()
         if app.Documents.Count == 0:
-            raise RuntimeError("No drawing is open in AutoCAD. Open or create a .dwg file first.")
+            raise NoDocumentOpenError(
+                "No drawing is open in AutoCAD. Open or create a .dwg file first."
+            )
         if guard is not None:
             return guard(app)
         return app.ActiveDocument
@@ -3703,7 +3706,7 @@ class ComBackend(ComCheckpoints, AutoCADBackend):
         application = _app_identity(app)
         if self._bound is None:
             if key is None:
-                raise RuntimeError(
+                raise NoDocumentOpenError(
                     "No drawing is open in AutoCAD. Open or create a .dwg file first."
                 )
             self._bind_key(key, application)

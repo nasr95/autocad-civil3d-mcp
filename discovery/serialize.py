@@ -36,7 +36,7 @@ from typing import Any
 from fastmcp.tools.base import Tool
 
 from discovery.aliases import aliases_for
-from discovery.descriptions import full_description
+from discovery.descriptions import DETAILS_POINTER, full_description
 from discovery.evidence import evidence_for
 
 __all__ = [
@@ -270,7 +270,7 @@ def describe_payload(tool: Tool, *, pack: str | None = None) -> dict[str, Any]:
 PIN_PARAM_CHARS = 250
 
 #: Appended to a pinned card's description, so the cut is never silent.
-PIN_POINTER = "Full description: describe_tool."
+PIN_POINTER = DETAILS_POINTER
 
 # A sentence ends at . ; ! or ? followed by whitespace, unless the next word
 # starts in lower case (an abbreviation, "e.g. x", "1.5 mm").

@@ -5,6 +5,32 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.2] - 2026-12-26
+
+### Changed
+
+- The six tools an assistant sees first (`search_tools`, `describe_tool`, `call_tool`, `cad_batch`, `drawing_info`,
+  `entity_list`) now say when to use each one, when another fits better, what it returns and how it fails. Every
+  parameter has a description. The list costs about 660 more tokens per session (1,688 instead of 1,026).
+- The server introduces itself as "AutoCAD & Civil 3D MCP" with its own version. It showed the name of the original
+  project and the version number of a library. `system_about` lists the projects it is built on.
+
+### Added
+
+- `glama.json`, so the Glama listing names its maintainer.
+
+### Fixed
+
+- A call made with no drawing open answers with the kind `no_document` and says to open or create one. It read as a
+  failed operation, with the advice to check the drawing.
+- `layer_delete` on a DXF file refuses a layer that does not exist. It answered `ok` with nothing deleted.
+- The description of `operation_id` said a restart forgets it. It has been kept on disk since AutoCAD MCP Pro 1.8.0.
+- The description of `analysis_entity_stats` claimed that no other server has it. The claim is removed.
+
+### Not in 0.0.2
+
+- The items listed under "Not in 0.0.1" and "Not in 0.0" below.
+
 ## [0.0.1] - 2026-12-25
 
 ### Added

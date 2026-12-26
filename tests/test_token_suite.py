@@ -259,10 +259,13 @@ def test_the_meta_card_no_longer_carries_the_alias_lists(report, full_catalog):
         assert set(meta.get("cad") or {}) <= {"summary", "cost"}, tool.name
 
 
-def test_the_search_mode_prefix_falls_below_the_prompt_cache_minimum(report):
-    """Small enough that no model can cache it - true, and worth saying out loud."""
+def test_the_search_mode_prefix_is_near_the_prompt_cache_minimum(report):
+    """The instructions alone are too small for any model to cache. The three search
+    tools were too up to 0.0.1; 0.0.2's texts reach the smallest minimum only."""
     variants = {row["variant"]: row for row in report["idle"]}
-    assert variants["search"]["prompt_cache"]["cacheable"]["512"] is False
+    assert variants["instructions"]["prompt_cache"]["cacheable"]["512"] is False
+    assert variants["search"]["prompt_cache"]["cacheable"]["512"] is True
+    assert variants["search"]["prompt_cache"]["cacheable"]["1024"] is False
     assert variants["default"]["prompt_cache"]["cacheable"]["4096"] is True
     assert variants["lean"]["prompt_cache"]["cacheable"]["4096"] is True
 
@@ -542,9 +545,10 @@ def test_the_budget_file_is_the_plans_table():
     for name in ("default", "lean", "packs_core"):
         # measured 1.7.0 prompt value + 5 %, rounded down
         assert BUDGET["idle"][name]["ceiling"] == int(measured[name]["prompt_tokens"] * 1.05)
-    assert BUDGET["idle"]["search"]["ceiling"] == 250
+    # 0.0.2 raised these two with the measurement, for texts that say when to use a tool
+    assert BUDGET["idle"]["search"]["ceiling"] == 650
     assert BUDGET["idle"]["instructions"]["ceiling"] == 250
-    assert BUDGET["idle"]["search_pinned"]["ceiling"] == 1_500
+    assert BUDGET["idle"]["search_pinned"]["ceiling"] == 2_000
     assert "2,730" in BUDGET["idle"]["search_pinned"]["note"]
     for lane in ("idle", "result", "task"):
         for name, cell in BUDGET[lane].items():

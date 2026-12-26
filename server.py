@@ -1138,8 +1138,12 @@ def _refresh_server_instructions() -> str:
     return mcp.instructions
 
 
+#: The name a client shows for this server, and the version beside it.
+SERVER_NAME = "AutoCAD & Civil 3D MCP"
+
 mcp = FastMCP(
-    name="AutoCAD MCP Pro",
+    name=SERVER_NAME,
+    version=__version__,
     auth=_auth,
     instructions=_server_instructions("off"),
     lifespan=autocad_lifespan,
@@ -1244,7 +1248,10 @@ def _apply_discovery_mode(mode: str | None = None) -> str:
         # _warn_unknown_pins (here once tools exist, and at every profile apply).
         pinned = list(config.settings.discovery_pinned)
         _discovery_transform = CadSearchTransform(
-            pack_of=_tool_pack, always_visible=pinned, score_of=_plugin_search_score
+            pack_of=_tool_pack,
+            always_visible=pinned,
+            score_of=_plugin_search_score,
+            civil=bool(globals().get("PLUGIN_TOOL_NAMES") or globals().get("CIVIL_COM_TOOL_NAMES")),
         )
         _warn_unknown_pins()
         mcp.add_transform(_discovery_transform)
@@ -2239,7 +2246,11 @@ async def _apply_tool_profile(profile: str | None = None) -> dict:
     tags={"drawing", "query"},
 )
 async def drawing_info(ctx: Context) -> dict:
-    """Get comprehensive metadata for the current drawing.
+    """Report the open drawing: name, path, units, extents, entity, layer and block
+    counts, file version, backend, document_id and revision. Call it first, and again
+    when the user may have switched drawings. It gives totals only: use entity_list
+    for the entities and their handles. With no drawing open it fails with kind
+    no_document: open or create one first (drawing_open, drawing_new).
 
     Returns: name, path, entity_count, layer_count, block_count,
     extents (min/max), units, version, backend name, and the document's
@@ -4224,16 +4235,22 @@ async def entity_list(
         str | None,
         "Filter by entity type: LINE, CIRCLE, ARC, LWPOLYLINE, TEXT, MTEXT, INSERT, HATCH, etc.",
     ] = None,
-    layer_filter: Annotated[str | None, "Filter by layer name"] = None,
+    layer_filter: Annotated[
+        str | None, "Only this layer: its full name, any case, no wildcards"
+    ] = None,
     limit: Annotated[int, Field(description="Maximum entities to return", ge=1, le=1000)] = 100,
     offset: Annotated[int, Field(description="Number of entities to skip", ge=0)] = 0,
     fields: ResultFields = None,
     compact: ResultCompact = False,
     ctx: Context = None,
 ) -> list[dict] | dict:
-    """List entities in the drawing with optional type and layer filters.
+    """List the drawing's entities, one record each: handle, type, layer, color and
+    type-specific properties. Use it for the handles that edit tools need; use
+    drawing_info for totals, and drawing_understand to sum up an unfamiliar drawing.
+    Returns the first 100 matches unless limit is set, and only compact=true says
+    whether more follow. A full record is about 250 characters: ask for
+    fields=['handle','type'] when that is enough.
 
-    Returns handle, type, layer, color, and type-specific properties.
     Use handles with entity_get, entity_move, entity_delete, etc.
 
     This is the most expensive result on the server — the full record runs
@@ -5086,7 +5103,6 @@ async def analysis_entity_stats(ctx: Context = None) -> dict:
     """Analyze the drawing and return entity counts grouped by type and by layer.
 
     Returns: total_entities, by_type (sorted by count), by_layer (sorted by count).
-    This is unique to AutoCAD MCP Pro – no other MCP server provides this!
     """
     await ctx.info("Analyzing drawing statistics")
     return await _backend(ctx).analysis_stats()
@@ -6317,10 +6333,9 @@ async def cad_batch(
         str,
         Field(
             description=(
-                "auto (default) = all or nothing: rollback when a step mutates, stop when "
-                "every step reads. 'stop' halts at the first failure and keeps what ran; "
-                "'continue' runs every step; 'rollback' opens a checkpoint and undoes on "
-                "failure (the returned `atomicity` block says what that is worth here)."
+                "On a failed step. auto (default): rollback if any step edits, else stop. "
+                "rollback: undo the whole batch. stop: keep what ran and halt. continue: run "
+                "the rest. `atomicity` in the result says whether an undo was confirmed."
             )
         ),
     ] = "auto",
@@ -6358,11 +6373,11 @@ async def cad_batch(
         str | None,
         Field(
             description=(
-                "Your own id for this batch (1-128 printable characters). Sent again with the "
-                "same steps it returns the recorded result (replayed: true) instead of running "
-                "twice; with other steps it is refused (operation_conflict); after a run whose "
+                "Your own id (1-128 printable characters) that makes a retry safe: sent again "
+                "with the same steps it returns the recorded result instead of running twice. "
+                "With other steps it is refused (operation_conflict); after a run whose "
                 "outcome is unknown (cancelled or timed out mid-write) it is refused "
-                "(requires_reconcile). Held in memory only: a server restart forgets it."
+                "(requires_reconcile). Kept across a server restart (JOURNAL_DURABLE)."
             )
         ),
     ] = None,
@@ -6372,7 +6387,13 @@ async def cad_batch(
     ] = None,
     ctx: Context = None,
 ) -> dict:
-    """Execute an ordered list of tool calls in ONE round trip.
+    """Run an ordered list of tool calls in one round trip, feeding earlier results into
+    later steps. Use it for any job of two or more steps (draw, edit, layers, checks);
+    call the tool itself for one. It cannot run c3d_*, civil_*, aca_* and acad_* tools.
+    Every step is checked before any runs, so one bad step means nothing happens. If a
+    step fails later in a batch that edits, the whole batch is rolled back by default.
+    At most 250 steps. Returns one row per step: its handle, or the full result with
+    verbose=true.
 
     N calls collapse into one request/response pair, and `bind` lets a later
     step reference an earlier step's result so handles never have to be echoed
@@ -7958,7 +7979,7 @@ async def system_status(
     ] = "summary",
     ctx: Context = None,
 ) -> dict:
-    """Get full status of the AutoCAD MCP Pro server and backend connection.
+    """Get full status of this server and its backend connection.
 
     Returns backend name, connection status, capabilities, document info, and
     the document's `document_id` and content `revision` (headless: the active
@@ -8001,7 +8022,7 @@ async def system_status(
     unsafe = config.settings.dangerous_commands_enabled
     if b is None:
         out = {
-            "server": "AutoCAD MCP Pro",
+            "server": SERVER_NAME,
             "backend": "none",
             "connected": False,
             "unsafe_mode": unsafe,
@@ -8034,7 +8055,7 @@ async def system_status(
     status["abandoned_job"] = _abandoned_job_of(b)
     # #28: other MCP servers attached to this AutoCAD (None headless).
     status["seat"] = _seat_of(b)
-    status["server"] = "AutoCAD MCP Pro"
+    status["server"] = SERVER_NAME
     if tool_count is not None:
         status["tool_count"] = tool_count
     status["unsafe_mode"] = unsafe
@@ -8341,7 +8362,7 @@ async def system_run_lisp(
     tags={"system"},
 )
 async def system_about(ctx: Context = None) -> dict:
-    """Get detailed information about AutoCAD MCP Pro capabilities and available tools."""
+    """Get detailed information about this server's capabilities and available tools."""
     b = ctx.lifespan_context.get("backend")
     backend_name = b.name if b else "none"
     # R15: derive the per-group breakdown dynamically from each tool's tags so
@@ -8360,9 +8381,11 @@ async def system_about(ctx: Context = None) -> dict:
             "ignored": ignored,
         }
     out = {
-        "name": "AutoCAD MCP Pro",
+        "name": SERVER_NAME,
         "version": __version__,
-        "description": "Production-grade AutoCAD MCP server with dual COM+ezdxf engine",
+        "description": "AutoCAD and Civil 3D tools: live over COM and a plugin, or DXF files headless",
+        # The projects this one is made of (NOTICE has their licences).
+        "built_on": ["AutoCAD MCP Pro 1.9.0", "Civil 3D MCP 1.5.0", "Nodal.AcadMcp 0.3.3"],
         "active_backend": backend_name,
         "tool_groups": await _tool_groups(),
         "unsafe_mode": config.settings.dangerous_commands_enabled,
@@ -15574,7 +15597,7 @@ async def resource_entity_stats(ctx: Context = None) -> str:
 @mcp.resource(
     "autocad://system/status",
     name="Server Status",
-    description="AutoCAD MCP Pro server and backend status",
+    description="Server and backend status",
     mime_type="application/json",
     annotations={"readOnlyHint": True},
     tags={"system"},

@@ -30,7 +30,7 @@ __all__ = ["SYNTHETIC_TOOLS", "build_instructions", "named_tools"]
 #: The search-mode surface (``discovery/transform.py``).
 SYNTHETIC_TOOLS: tuple[str, ...] = ("search_tools", "describe_tool", "call_tool")
 
-_HEAD = "AutoCAD MCP Pro drives AutoCAD live (COM) or edits DXF files headless (ezdxf)."
+_HEAD = "AutoCAD & Civil 3D MCP drives AutoCAD live (COM) or edits DXF files headless (ezdxf)."
 #: Kept while the plugin's tools are listed; c3d_guide holds their long rules.
 _PLUGIN = (
     "c3d_* (Civil 3D), aca_* (Architecture) and acad_* tools run in AutoCAD through its plugin: "

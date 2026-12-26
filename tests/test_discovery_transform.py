@@ -765,8 +765,13 @@ async def test_describe_tool_names_refusals_name_the_problem(arguments, pattern)
             await client.call_tool("describe_tool", arguments)
 
 
-async def test_the_synthetic_texts_stay_under_a_thousand_characters(transform):
-    """1.8-11 (a): one line each; together they are the idle cost of search mode."""
+async def test_the_synthetic_texts_stay_under_two_thousand_characters(transform):
+    """One line each; together they are the idle cost of search mode.
+
+    The ceiling was 1,000 up to 0.0.1, when the texts only named the tool. 0.0.2
+    says when to use each, what it returns and how it fails (Glama's review of
+    0.0.1 rated the short ones 2.7 to 3.4 of 5), measured at 1,652 characters.
+    """
     total = 0
     for tool in (
         transform._make_search_tool(),
@@ -777,10 +782,89 @@ async def test_the_synthetic_texts_stay_under_a_thousand_characters(transform):
         total += len(tool.description or "")
         for prop in tool.parameters["properties"].values():
             total += len(prop.get("description", ""))
-    assert total <= 1_000
+    assert total <= 2_000
     search = transform._make_search_tool().parameters["properties"]
-    assert search["risk"]["description"] == "any|write|read; filtered hits are reported"
-    assert search["limit"]["description"] == "default 5, max 25"
+    assert search["limit"]["description"] == "Most matches to return, default 5, max 25"
+
+
+async def test_every_parameter_of_the_listed_tools_is_described():
+    server._apply_discovery_mode("search")
+    async with Client(server.mcp) as client:
+        for tool in await client.list_tools():
+            for name, spec in (tool.inputSchema.get("properties") or {}).items():
+                assert spec.get("description"), (tool.name, name)
+
+
+async def test_the_discovery_tools_state_what_they_may_change(transform):
+    search = transform._make_search_tool().annotations
+    call = transform._make_call_tool().annotations
+    describe = transform._make_describe_tool().annotations
+    assert search.readOnlyHint is True and describe.readOnlyHint is True
+    # the target may delete: the honest hint for a proxy of every tool
+    assert call.readOnlyHint is False and call.destructiveHint is True
+
+
+async def test_search_names_civil_3d_only_when_its_tools_are_there():
+    with_civil = CadSearchTransform(civil=True)._make_search_tool().description
+    without = CadSearchTransform()._make_search_tool().description
+    assert "Civil 3D" in with_civil and "Civil 3D" not in without
+
+
+async def test_describe_tool_points_only_to_tools_its_surface_lists():
+    """``off`` mode has no search_tools, so its text must not send a reader there."""
+    server._apply_discovery_mode("off")
+    async with Client(server.mcp) as client:
+        listed = {tool.name: tool for tool in await client.list_tools()}
+    assert "search_tools" not in listed
+    assert "search_tools" not in listed["describe_tool"].description
+    assert DETAILS_POINTER in listed["describe_tool"].description
+
+
+async def test_the_listed_texts_are_true_of_a_real_call():
+    """What the six texts promise about results and failures, checked once."""
+    server._apply_discovery_mode("search")
+    async with Client(server.mcp) as client:
+
+        async def call(name, arguments=None):
+            return await client.call_tool(name, arguments or {}, raise_on_error=False)
+
+        nothing = await call("search_tools", {"query": "zzqx"})
+        assert "No tools matched" in nothing.content[0].text
+        unknown = await call("call_tool", {"name": "no_such_tool"})
+        assert unknown.is_error and unknown.structured_content["kind"] == "unknown_tool"
+        assert {"kind", "hint", "retryable"} <= set(unknown.structured_content)
+        await call("drawing_new")
+        bad = await call("call_tool", {"name": "entity_create_circle", "arguments": {"cx": 0}})
+        assert bad.structured_content["kind"] == "invalid_args"
+        # cad_batch: one bad step, nothing happens
+        circle = {"tool": "entity_create_circle", "args": {"cx": 0, "cy": 0, "radius": 5}}
+        refused = await call("cad_batch", {"steps": [circle, {"tool": "no_such_tool"}]})
+        assert refused.is_error
+        assert (await call("drawing_info")).structured_content["entity_count"] == 0
+        # cad_batch: a later failure rolls the whole batch back by default
+        missing = {"tool": "layer_delete", "args": {"name": "NOT_THERE"}}
+        failed = (await call("cad_batch", {"steps": [circle, missing]})).structured_content
+        assert failed["ok"] is False and failed["atomicity"]["rolled_back"] is True
+        assert (await call("drawing_info")).structured_content["entity_count"] == 0
+        # entity_list: 100 by default, and only compact says more follow
+        loop = {**circle, "for_each": list(range(101))}
+        assert (await call("cad_batch", {"steps": [loop]})).structured_content["ok"] is True
+        plain = (await call("entity_list")).structured_content["result"]
+        compact = (await call("entity_list", {"compact": True})).structured_content["result"]
+        assert len(plain) == 100
+        assert compact["truncated"] is True and compact["next_offset"] == 100
+        layer = plain[0]["layer"]
+        for text, count in ((layer.lower(), 100), (layer[:1] + "*", 0)):
+            rows = await call("entity_list", {"layer_filter": text})
+            assert len(rows.structured_content["result"]) == count, text
+
+
+async def test_the_server_introduces_itself_by_its_own_name_and_version():
+    from version import __version__
+
+    async with Client(server.mcp) as client:
+        info = client.initialize_result.serverInfo
+    assert (info.name, info.version) == ("AutoCAD & Civil 3D MCP", __version__)
 
 
 async def test_the_synthetic_tools_carry_no_wire_noise(transform):

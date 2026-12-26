@@ -36,6 +36,14 @@ async def test_layer_delete(backend):
     assert "TEMP" not in names
 
 
+async def test_deleting_a_layer_that_is_not_there_is_a_failure(backend):
+    """It answered ``ok: true, deleted: <name>`` up to 0.0.1, with nothing deleted."""
+    revision = backend.document_identity()["revision"]
+    with pytest.raises(RuntimeError, match="'NOT_THERE' not found"):
+        await backend.layer_delete("NOT_THERE")
+    assert backend.document_identity()["revision"] == revision
+
+
 async def test_layer_set_current(backend):
     await backend.layer_create("CURRENT_TEST")
     result = await backend.layer_set_current("CURRENT_TEST")
