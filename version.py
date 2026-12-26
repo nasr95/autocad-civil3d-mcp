@@ -10,7 +10,7 @@ from pathlib import Path
 def package_version() -> str:
     """Return the canonical project version without a duplicate constant."""
     try:
-        return version("autocad-civil3d-mcp")
+        return version("urban-cad-civil3d-mcp")
     except PackageNotFoundError:
         pyproject = Path(__file__).with_name("pyproject.toml")
         with pyproject.open("rb") as stream:

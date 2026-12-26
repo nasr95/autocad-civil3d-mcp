@@ -864,7 +864,7 @@ async def test_the_server_introduces_itself_by_its_own_name_and_version():
 
     async with Client(server.mcp) as client:
         info = client.initialize_result.serverInfo
-    assert (info.name, info.version) == ("AutoCAD & Civil 3D MCP", __version__)
+    assert (info.name, info.version) == ("Urban Cad_Civil3D MCP", __version__)
 
 
 async def test_the_synthetic_tools_carry_no_wire_noise(transform):

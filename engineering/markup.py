@@ -44,7 +44,7 @@ from backends.base import UnsupportedCapabilityError
 
 CAPABILITY = "raster_markup"
 INSTALL = (
-    'pip install "autocad-civil3d-mcp[pdf] @ git+https://github.com/nasr95/autocad-civil3d-mcp"'
+    'pip install "urban-cad-civil3d-mcp[pdf] @ git+https://github.com/nasr95/Urban-Cad_Civil3D-MCP"'
 )
 DEFAULT_LAYER = "MARKUP"
 MARKUP_COLOR = 1

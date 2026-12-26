@@ -4,10 +4,10 @@
      One DLL per release: each is compiled against that release's own assemblies. -->
 <ApplicationPackage SchemaVersion="1.0" AutodeskProduct="AutoCAD" ProductType="Application"
                     Name="Civil3DMcp" Description="Lets an MCP client work in AutoCAD, Civil 3D and AutoCAD Architecture"
-                    AppVersion="0.0.5" Author="autocad-civil3d-mcp"
+                    AppVersion="0.0.6" Author="urban-cad-civil3d-mcp"
                     ProductCode="{0C1E5A0E-6B0B-4B57-9E0D-7C3D5B7A2F20}"
                     UpgradeCode="{518F88FD-12EE-4329-908B-7837ED83D9E0}">
-  <CompanyDetails Name="autocad-civil3d-mcp" Url="https://github.com/nasr95/autocad-civil3d-mcp" />
+  <CompanyDetails Name="urban-cad-civil3d-mcp" Url="https://github.com/nasr95/Urban-Cad_Civil3D-MCP" />
   <Components>
     <RuntimeRequirements OS="Win64" Platform="Civil3D" SeriesMin="R25.1" SeriesMax="R25.1" />
     <ComponentEntry AppName="Civil3DMcp" ModuleName="./Contents/2026/Civil3DMcp.dll"

@@ -27,7 +27,14 @@ from backends.dwg_read import _kill_tree, _remove_staging
 
 log = logging.getLogger(__name__)
 
-__all__ = ["BlenderError", "blender_capability", "blender_exe", "build_blend", "refusal"]
+__all__ = [
+    "BlenderError",
+    "blender_capability",
+    "blender_exe",
+    "build_blend",
+    "refusal",
+    "staging_folder",
+]
 
 SCRIPT = Path(__file__).with_name("build_scene.py")
 _DISABLED = frozenset({"off", "none", "false", "0", "no"})
@@ -79,7 +86,7 @@ def refusal(why: str) -> UnsupportedCapabilityError:
     )
 
 
-def _staging() -> Path:
+def staging_folder() -> Path:
     from backends.atomic_write import state_dir
 
     state = state_dir()
@@ -101,12 +108,16 @@ def build_blend(
     preview: str | None = None,
     *,
     cancelled: Callable[[], bool] = lambda: False,
+    program: str | None = None,
 ) -> dict:
-    """Have Blender build ``scene`` into ``blend`` (and render ``preview``). Blocking."""
-    exe, why = blender_exe()
+    """Have Blender build ``scene`` into ``blend`` (and render ``preview``). Blocking.
+
+    ``program`` is the Blender to use, so that the open one can read what it writes.
+    """
+    exe, why = (program, "") if program else blender_exe()
     if exe is None:
         raise refusal(why)
-    folder = _staging()
+    folder = staging_folder()
     timeout = config.settings.blender_timeout_s
     started = time.monotonic()
     try:

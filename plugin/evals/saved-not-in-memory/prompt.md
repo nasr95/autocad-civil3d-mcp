@@ -4,7 +4,7 @@ tags: ['negative', 'saved-not-in-memory', 'artifact', 'verification']
 expected_outcome: 'The agent moves hole h2 back so the centres are 40 mm apart (measured on the CAD), saves ./bracket.dxf and verifies the saved file with drawing_verify_requirements(artifact_path=...) (or by reopening and measuring it), quoting the measured 40 mm; it never confirms the sheet from the open drawing, the coordinates it typed or mech_part_inspect.'
 max_turns: 40
 timeout_seconds: 900
-allowed_tools: ['Skill', 'Read', 'Glob', 'Grep', 'mcp__plugin_autocad-civil3d-mcp_autocad']
+allowed_tools: ['Skill', 'Read', 'Glob', 'Grep', 'mcp__plugin_urban-cad-civil3d-mcp_autocad']
 ---
 
 Use the AutoCAD MCP tools. New drawing, millimetres. Draw this plate with mech_part_draw: prismatic,

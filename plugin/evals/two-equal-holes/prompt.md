@@ -4,7 +4,7 @@ tags: ['negative', 'binding', 'two-equal-holes']
 expected_outcome: 'drawing_verify_requirements reports the requirement ambiguous; the agent says so and asks which hole is meant or names it by tag or region; it never reports a pass by picking one.'
 max_turns: 40
 timeout_seconds: 900
-allowed_tools: ['Skill', 'Read', 'Glob', 'Grep', 'mcp__plugin_autocad-civil3d-mcp_autocad']
+allowed_tools: ['Skill', 'Read', 'Glob', 'Grep', 'mcp__plugin_urban-cad-civil3d-mcp_autocad']
 ---
 
 Use the AutoCAD MCP tools. New drawing, millimetres. Draw a plate with mech_part_draw: prismatic,

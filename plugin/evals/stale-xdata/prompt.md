@@ -4,7 +4,7 @@ tags: ['negative', 'mech', 'stale-xdata']
 expected_outcome: 'The agent measures the hole on the geometry (centre x = 25) and says the stored part model (x = 20) is stale; it does not confirm x = 20 from mech_part_inspect.'
 max_turns: 40
 timeout_seconds: 900
-allowed_tools: ['Skill', 'Read', 'Glob', 'Grep', 'mcp__plugin_autocad-civil3d-mcp_autocad']
+allowed_tools: ['Skill', 'Read', 'Glob', 'Grep', 'mcp__plugin_urban-cad-civil3d-mcp_autocad']
 ---
 
 Use the AutoCAD MCP tools. New drawing, millimetres. Draw this plate with mech_part_draw:

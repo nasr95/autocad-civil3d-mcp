@@ -356,7 +356,7 @@ def build_scene(
     if trees:
         counts["tree"] = len(trees)
     return {
-        "schema": "autocad-civil3d-mcp/blender-scene/1",
+        "schema": "urban-cad-civil3d-mcp/blender-scene/1",
         "unit": "m",
         "scale": scale,
         "origin": [ox, oy],

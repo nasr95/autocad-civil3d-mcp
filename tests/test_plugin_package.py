@@ -53,7 +53,7 @@ PLUGIN_MANIFEST = PLUGIN / ".claude-plugin" / "plugin.json"
 PLUGIN_MCP = PLUGIN / ".mcp.json"
 BUILD_SCRIPT = ROOT / "scripts" / "build_plugin.py"
 
-PLUGIN_NAME = "autocad-civil3d-mcp"
+PLUGIN_NAME = "urban-cad-civil3d-mcp"
 
 #: ``[text](target)`` — the markdown inline link form the skill uses.
 _LINK_RE = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
@@ -208,7 +208,7 @@ def test_mcp_json_runs_the_pinned_package_with_its_extras() -> None:
     args = " ".join(server["args"])
     version = _pyproject_version()
     assert (
-        f"autocad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/autocad-civil3d-mcp@v{version}"
+        f"urban-cad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/Urban-Cad_Civil3D-MCP@v{version}"
         in args
     )
     assert server["args"][-1] == "autocad-mcp"
@@ -284,7 +284,7 @@ def test_skill_md_links_every_reference_and_example_and_each_exists() -> None:
     assert present - linked == set(), f"not linked from SKILL.md: {sorted(present - linked)}"
 
 
-# ``claude --plugin-dir ./plugin plugin details autocad-civil3d-mcp`` (CLI 2.1.310)
+# ``claude --plugin-dir ./plugin plugin details urban-cad-civil3d-mcp`` (CLI 2.1.310)
 # prices the skill's on-invoke cost. Measured on this skill: the 1.5-era SKILL.md
 # (5,194 characters) ~2.1k tokens, 2.47 characters a token; the first 1.7.0 draft
 # (7,591 characters) ~2.8k, 2.71. The committed SKILL.md (6,425 characters):

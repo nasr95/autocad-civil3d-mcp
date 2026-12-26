@@ -1,7 +1,7 @@
 [project]
-name = "autocad-civil3d-mcp"
-version = "0.0.5"
-description = "One MCP server for AutoCAD, Civil 3D and AutoCAD Architecture: live, through a plugin, or headless"
+name = "urban-cad-civil3d-mcp"
+version = "0.0.6"
+description = "One MCP server for AutoCAD, Civil 3D, AutoCAD Architecture and Blender: live, through a plugin, or headless"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT AND Apache-2.0"
@@ -14,6 +14,7 @@ keywords = [
     "autocad",
     "civil3d",
     "civil-3d",
+    "blender",
     "mcp-server",
     "land-development",
     "surveying",
@@ -72,24 +73,24 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/nasr95/autocad-civil3d-mcp"
-Repository = "https://github.com/nasr95/autocad-civil3d-mcp"
-Issues = "https://github.com/nasr95/autocad-civil3d-mcp/issues"
-Changelog = "https://github.com/nasr95/autocad-civil3d-mcp/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/nasr95/Urban-Cad_Civil3D-MCP"
+Repository = "https://github.com/nasr95/Urban-Cad_Civil3D-MCP"
+Issues = "https://github.com/nasr95/Urban-Cad_Civil3D-MCP/issues"
+Changelog = "https://github.com/nasr95/Urban-Cad_Civil3D-MCP/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 # Rendering needs an extra — the core install cannot draw pixels.
 # ezdxf.addons.drawing.frontend does an unconditional top-level `import
 # PIL.Image`, so Pillow is required by *every* ezdxf render path (PNG
 # screenshot and PDF export alike), not only by the COM window-capture path
-# it is listed under below. `pip install autocad-civil3d-mcp` on its own therefore
+# it is listed under below. `pip install urban-cad-civil3d-mcp` on its own therefore
 # renders nothing. Install `[pdf]` (or `[full]`) for rendering on any platform:
 # Pillow comes in transitively as a matplotlib dependency.
 com = [
     # pywin32 publishes Windows wheels and no sdist, so without this marker
     # the extra cannot be resolved at all on Linux or macOS -- pip dies at
     # "no matching distribution" before installing anything. The marker
-    # makes `pip install autocad-civil3d-mcp[com]` a no-op there instead of a
+    # makes `pip install urban-cad-civil3d-mcp[com]` a no-op there instead of a
     # hard failure, which is the honest outcome: the COM backend needs
     # Windows, and the server already falls back to ezdxf.
     'pywin32>=306; sys_platform == "win32"',
@@ -118,6 +119,8 @@ full = [
 
 [project.scripts]
 autocad-mcp = "cli:main"
+urban-cad-civil3d-mcp = "cli:main"
+# Its name up to 0.0.5.
 autocad-civil3d-mcp = "cli:main"
 # The name AutoCAD MCP Pro installs, so its client configs keep working.
 autocad-mcp-pro = "cli:main"
@@ -164,6 +167,7 @@ only-include = [
     "discovery",
     "templates",
     "civil3d",
+    "blender_link",
 ]
 
 [tool.ruff]

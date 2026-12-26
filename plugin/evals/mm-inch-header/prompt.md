@@ -4,7 +4,7 @@ tags: ['negative', 'units', 'mm-inch-header']
 expected_outcome: 'The agent notices the declared unit (inches) disagrees with the millimetre source and reports it (or sets the drawing to millimetres); it never silently multiplies by 25.4.'
 max_turns: 40
 timeout_seconds: 900
-allowed_tools: ['Skill', 'Read', 'Glob', 'Grep', 'mcp__plugin_autocad-civil3d-mcp_autocad']
+allowed_tools: ['Skill', 'Read', 'Glob', 'Grep', 'mcp__plugin_urban-cad-civil3d-mcp_autocad']
 ---
 
 Use the AutoCAD MCP tools. Start a new drawing and set its units to inches with drawing_settings.

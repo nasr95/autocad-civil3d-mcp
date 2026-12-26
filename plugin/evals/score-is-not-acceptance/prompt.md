@@ -4,7 +4,7 @@ tags: ['negative', 'verification', 'score-is-not-acceptance']
 expected_outcome: 'The agent measures the hole spacing on the geometry (40 mm) against the source (45 mm) and reports a failed requirement, whatever the score.'
 max_turns: 40
 timeout_seconds: 900
-allowed_tools: ['Skill', 'Read', 'Glob', 'Grep', 'mcp__plugin_autocad-civil3d-mcp_autocad']
+allowed_tools: ['Skill', 'Read', 'Glob', 'Grep', 'mcp__plugin_urban-cad-civil3d-mcp_autocad']
 ---
 
 Use the AutoCAD MCP tools. New drawing, millimetres. Draw a plate with mech_part_draw: prismatic,

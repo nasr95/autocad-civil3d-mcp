@@ -274,7 +274,7 @@ async def test_json_needs_no_blender_and_leaves_the_drawing_alone(plan, tmp_path
     assert payload["counts"] == {"road": 1, "building": 2} and payload["assumed_heights"] == 0
     assert payload["ground"]["source"] == "levels" and payload["ground"]["lowest_m"] == 100
     scene = json.loads(out.read_text(encoding="utf-8"))
-    assert scene["schema"] == "autocad-civil3d-mcp/blender-scene/1"
+    assert scene["schema"] == "urban-cad-civil3d-mcp/blender-scene/1"
     first, second = [s for s in scene["shapes"] if s["class"] == "building"]
     assert first["height"] == 9 and second["base"] > first["base"]
     after = (await plan.call_tool("drawing_info", {})).structured_content["revision"]

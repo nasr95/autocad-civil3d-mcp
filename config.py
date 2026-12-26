@@ -460,6 +460,10 @@ class Settings:
         # because the plugin is). Read when server.py is imported.
         self.plugin_tools: str = os.environ.get("PLUGIN_TOOLS", "auto").lower().strip()
 
+        # The tools for the Blender the user has open (blender_link/): "on"
+        # (the default) or "off". Read when server.py is imported.
+        self.blender_tools: str = os.environ.get("BLENDER_TOOLS", "on").lower().strip()
+
         # Tool discovery: "search" (default since 1.8.0) advertises search_tools
         # + call_tool + describe_tool and the DISCOVERY_PINNED tools; "off"
         # advertises the full catalog (see discovery/transform.py and

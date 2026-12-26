@@ -12,6 +12,7 @@ COPY engineering/ ./engineering/
 COPY discovery/ ./discovery/
 COPY templates/ ./templates/
 COPY civil3d/ ./civil3d/
+COPY blender_link/ ./blender_link/
 
 RUN pip install --no-cache-dir -e .
 

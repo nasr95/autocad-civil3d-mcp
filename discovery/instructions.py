@@ -30,12 +30,14 @@ __all__ = ["SYNTHETIC_TOOLS", "build_instructions", "named_tools"]
 #: The search-mode surface (``discovery/transform.py``).
 SYNTHETIC_TOOLS: tuple[str, ...] = ("search_tools", "describe_tool", "call_tool")
 
-_HEAD = "AutoCAD & Civil 3D MCP drives AutoCAD live (COM) or edits DXF files headless (ezdxf)."
+_HEAD = "Urban Cad_Civil3D MCP drives AutoCAD live (COM) or edits DXF files headless (ezdxf)."
 #: Kept while the plugin's tools are listed; c3d_guide holds their long rules.
 _PLUGIN = (
     "c3d_* (Civil 3D), aca_* (Architecture) and acad_* tools run in AutoCAD through its plugin: "
     "read c3d_guide before the first; in cad_batch their edits need on_error='stop'."
 )
+#: Kept while the Blender tools are listed.
+_BLENDER = "blender_* tools work in the open Blender; blender_plan_import takes the plan there."
 _BATCH = "Batch first; never one call per entity:"
 _SAFETY = (
     "Edit safely: a dry run returns a preview; pass its revision as expected_revision.",
@@ -93,6 +95,8 @@ def build_instructions(
     lines = [_HEAD]
     if advertised is not None and "c3d_guide" in advertised:
         lines.append(_PLUGIN)
+    if advertised is not None and "blender_plan_import" in advertised:
+        lines.append(_BLENDER)
     if mode == "search":
         pins = [name for name in pinned if advertised is None or name in advertised]
         lines.append(

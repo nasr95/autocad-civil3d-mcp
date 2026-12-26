@@ -7,7 +7,7 @@
 The canonical skill is ``.claude/skills/autocad-mcp-premium/`` — the folder a
 checkout of this repository loads as a project skill, and the one every edit
 goes to. The Claude Code plugin under ``plugin/`` ships the same files as
-``plugin/skills/premium/`` (invoked as ``/autocad-civil3d-mcp:premium``). That copy
+``plugin/skills/premium/`` (invoked as ``/urban-cad-civil3d-mcp:premium``). That copy
 is generated, never edited by hand: this script replaces it wholesale, and
 ``--check`` fails when a file is missing, extra or different — the
 ``build_templates.py --check`` pattern.

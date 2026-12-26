@@ -293,7 +293,7 @@ async def test_system_status_answers_while_a_job_is_abandoned():
     assert status["abandoned_job"]["tool"] == "entity_move"
     assert status["connected"] is False
     assert status["error_kind"] == "application_busy"
-    assert status["server"] == server.SERVER_NAME == "AutoCAD & Civil 3D MCP"
+    assert status["server"] == server.SERVER_NAME == "Urban Cad_Civil3D MCP"
 
 
 async def test_system_status_reports_no_abandoned_job_headless(tmp_path):

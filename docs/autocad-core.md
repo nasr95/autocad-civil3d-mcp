@@ -22,7 +22,7 @@ Live through COM on Windows, or headless through ezdxf anywhere — one typed co
 
 </div>
 
-> **v0.0 release snapshot:** 261 tools · 13 resources · 5 prompt templates · 8115 collected tests.
+> **v0.0 release snapshot:** 261 tools · 13 resources · 5 prompt templates · 8139 collected tests.
 > 261 is the **registered** count. Since 1.8.0 a default install lists six over `tools/list`
 > (`DISCOVERY_MODE=search`: `search_tools`, `describe_tool`, `call_tool` and the three
 > `DISCOVERY_PINNED` tools), and every tool the profile and packs allow stays callable by name;
@@ -497,6 +497,8 @@ Nothing loads a `.env` file — export these, or set them in your MCP client's `
 | `ACCORECONSOLE_PATH` | *(unset)* | The `accoreconsole.exe` the headless `drawing_open` converts a `.dwg` with, after the ODA File Converter. Unset uses the newest installed AutoCAD whose folder holds `accoreconsole.exe`, on any drive (read from the registry); `off` disables the route |
 | `ACCORECONSOLE_TIMEOUT_S` | `60` | One DWG -> DXF conversion's deadline (kept inside `EZDXF_CALL_TIMEOUT`); an overrun kills the console's process tree. Must be a number above 0 |
 | `BLENDER_PATH` | *(unset)* | The `blender.exe` that `drawing_export_blender` builds a `.blend` with. Unset uses the newest one under `Program Files\Blender Foundation`, then the one on the PATH; `off` disables it (capability `blender`; the `.json` output still works) |
+| `BLENDER_TOOLS` | `on` | `off` leaves out the `blender_*` tools, which work in the open Blender through this project's add-on |
+| `BLENDER_LINK_PORT` | *(unset)* | The port of one Blender, when several are open (its CAD link tab shows it). Unset uses the only one that answers |
 | `BLENDER_TIMEOUT_S` | `300` | One Blender run's deadline; an overrun kills its process tree and writes nothing. Must be a number above 0 |
 | `EZDXF_CALL_TIMEOUT` | `120` | Per-call headless timeout (s). A read that overruns is never quarantined: until it ends, other calls on its document are refused by name (`kind: "busy"`) while `drawing_open` / `drawing_new` / `drawing_close` / `document_activate` / `document_close` and `document_list` go through without waiting for it — no restart is needed. They do not wait on its lock, but a read that computes holds Python's GIL, so the server answers slowly until it ends: an 8 s CPU-bound read at `1` s gave its own error at 5.1–5.5 s, a busy refusal in 1.2–1.8 s and `drawing_new` in 0.6–1.3 s (a read that waits on I/O answers in milliseconds). `0` disables the timeout: nothing is quarantined or detached, so a call that never ends keeps the document — every later call, the exits included, queues behind it, and only its end or a restart frees it |
 | `SHUTDOWN_GRACE` | `5` | Seconds shutdown waits for a worker still inside a call before exiting without it; `0` does not wait |

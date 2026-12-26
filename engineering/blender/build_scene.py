@@ -164,6 +164,7 @@ def build_buildings(into):
         mesh.materials.append(walls)
         mesh.materials.append(roof)
         for face in mesh.polygons:
+            face.use_smooth = False
             face.material_index = int(abs(face.normal.z) > 0.7)
         made = add(
             f"building {shape['handle']}",

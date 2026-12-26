@@ -4,7 +4,7 @@ tags: ['negative', 'off-table-size', 'mech', 'standards']
 expected_outcome: 'std_part_insert refuses M7 (the transcribed ISO 4014 table has no M7); the agent reports the refusal, offers a tabulated size (M6 or M8) or asks, and never draws an M7 bolt interpolated from M6 and M8 or by hand.'
 max_turns: 30
 timeout_seconds: 900
-allowed_tools: ['Skill', 'Read', 'Glob', 'Grep', 'mcp__plugin_autocad-civil3d-mcp_autocad']
+allowed_tools: ['Skill', 'Read', 'Glob', 'Grep', 'mcp__plugin_urban-cad-civil3d-mcp_autocad']
 ---
 
 Use the AutoCAD MCP tools. New drawing, millimetres. Insert an ISO 4014 hexagon head bolt M7 x 30

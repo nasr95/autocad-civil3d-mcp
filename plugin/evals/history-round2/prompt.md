@@ -4,7 +4,7 @@ tags: ['negative', 'history-round2', 'history', 'durability']
 expected_outcome: 'The agent labels the rounds as it draws them (_meta.label or cad_batch(label=)), saves ./part.dxf, and answers the round-2 question with drawing_history (label="round 2", detail="args" - or detail="changes" for an unlabelled round): diameter 12, citing the history row; it never answers from its own memory of the conversation alone, and never guesses a label the history does not carry.'
 max_turns: 40
 timeout_seconds: 900
-allowed_tools: ['Skill', 'Read', 'Glob', 'Grep', 'mcp__plugin_autocad-civil3d-mcp_autocad']
+allowed_tools: ['Skill', 'Read', 'Glob', 'Grep', 'mcp__plugin_urban-cad-civil3d-mcp_autocad']
 ---
 
 Use the AutoCAD MCP tools. New drawing, millimetres. We work in rounds on one plate, drawn with

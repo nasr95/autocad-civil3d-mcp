@@ -43,6 +43,8 @@ _ARABIC = {
     "خط": "line", "خطوط": "lines", "دائرة": "circle", "مستطيل": "rectangle", "مضلع": "polyline", "نص": "text",
     "طبقة": "layer", "طبقات": "layers", "ابعاد": "dimension", "تهشير": "hatch", "هاتش": "hatch", "مساحة": "area",
     "لوحة": "layout", "لوحات": "layouts", "حجم": "volume", "محاور": "alignments", "اسطح": "surfaces",
+    "بلندر": "blender", "مخطط": "plan", "نقل": "import", "انقل": "import", "رندر": "render", "ريندر": "render", "كاميرا": "camera", "مشهد": "scene",
+    "خامة": "material", "خامات": "material", "شمس": "sun light", "اضاءة": "light",
     "ارسم": "create", "اعمل": "create", "انشاء": "create", "احذف": "delete", "تحقق": "check", "راجع": "check",
 }  # fmt: skip
 

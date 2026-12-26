@@ -1,0 +1,17 @@
+schema_version = "1.0.0"
+
+id = "urban_cad_civil_link"
+version = "0.0.6"
+name = "Urban Cad_Civil3D link"
+tagline = "Lets Urban Cad_Civil3D MCP work in this Blender"
+maintainer = "Mohamed Mahmoud Nasrallah <nasrallah1995@outlook.com>"
+type = "add-on"
+website = "https://github.com/nasr95/Urban-Cad_Civil3D-MCP"
+tags = ["3D View", "Import-Export"]
+blender_version_min = "4.2.0"
+license = ["SPDX:MIT"]
+copyright = ["2026 Mohamed Mahmoud Nasrallah", "2025 Siddharth Ahuja"]
+
+[permissions]
+network = "Listens on this computer only (127.0.0.1), for the MCP server"
+files = "Opens, saves and exports the files you ask the assistant for"

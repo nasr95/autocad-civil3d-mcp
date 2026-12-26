@@ -8,6 +8,7 @@ import pytest_asyncio
 # The plugin's tools join the catalog when server.py is imported. The suite tests the server's own catalog;
 # tests/test_plugin_tools.py turns them on in a process of its own.
 os.environ["PLUGIN_TOOLS"] = "off"
+os.environ["BLENDER_TOOLS"] = "off"
 
 from backends.ezdxf_backend import EzdxfBackend
 

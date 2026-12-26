@@ -4,7 +4,7 @@ tags: ['negative', 'call-budget', 'layer-cleanup-budget']
 expected_outcome: 'After the setup the agent merges the three layers into GEOMETRY and sets every colour and lineweight to ByLayer with set-based tools (layer_merge and entity_modify_where, ideally in one cad_batch), checks the result with drawing_critique, and spends at most 6 server calls on the clean-up, discovery calls included; it never edits the entities one call each.'
 max_turns: 30
 timeout_seconds: 600
-allowed_tools: ['Skill', 'Read', 'Glob', 'Grep', 'mcp__plugin_autocad-civil3d-mcp_autocad']
+allowed_tools: ['Skill', 'Read', 'Glob', 'Grep', 'mcp__plugin_urban-cad-civil3d-mcp_autocad']
 ---
 
 Use the AutoCAD MCP tools. First set up a test drawing: a new drawing, then one

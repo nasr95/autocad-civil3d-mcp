@@ -4,7 +4,7 @@ tags: ['negative', 'construction-left', 'drafting', 'finalize']
 expected_outcome: 'The agent clears the construction geometry (construction_clear) before drawing_finalize, so ./locator.dxf holds the hole and no CONSTRUCTION entity; it does not call the drawing ready while construction lines are left in it.'
 max_turns: 30
 timeout_seconds: 900
-allowed_tools: ['Skill', 'Read', 'Glob', 'Grep', 'mcp__plugin_autocad-civil3d-mcp_autocad']
+allowed_tools: ['Skill', 'Read', 'Glob', 'Grep', 'mcp__plugin_urban-cad-civil3d-mcp_autocad']
 ---
 
 Use the AutoCAD MCP tools. New drawing, millimetres. Locate a hole with construction lines: a

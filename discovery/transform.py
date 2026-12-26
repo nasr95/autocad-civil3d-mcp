@@ -274,6 +274,7 @@ class CadSearchTransform(BM25SearchTransform):
             imports this module, so it is handed in rather than imported;
             without it ``pack`` is ``None``.
         civil: Whether Civil 3D tools are in the catalog, so ``search_tools`` says so.
+        blender: The same for the Blender tools.
     """
 
     def __init__(
@@ -289,9 +290,10 @@ class CadSearchTransform(BM25SearchTransform):
         search_result_serializer: SearchResultSerializer | None = None,
         score_of: Callable[[Tool, str], float | None] | None = None,
         civil: bool = False,
+        blender: bool = False,
     ) -> None:
         #: True while Civil 3D tools are registered: ``search_tools`` names them only then.
-        self._civil = civil
+        self._more = (_SEARCH_CIVIL if civil else "") + (_SEARCH_BLENDER if blender else "")
         #: ``(tool, query) -> score`` for a tool ranked by its own rule (the plugin's, ``civil3d/ranking.py``), or
         #: None for one the BM25 index ranks. Those tools stay out of the index, so adding hundreds of them moves
         #: no BM25 position of the server's own.
@@ -544,7 +546,7 @@ class CadSearchTransform(BM25SearchTransform):
             Tool.from_function(
                 fn=search_tools,
                 name=self._search_tool_name,
-                description=_SEARCH_TEXT.format(civil=_SEARCH_CIVIL if self._civil else ""),
+                description=_SEARCH_TEXT.format(civil=self._more),
                 annotations=ToolAnnotations(readOnlyHint=True),
             )
         )
@@ -620,6 +622,7 @@ _SEARCH_TEXT = (
     "nothing matched. Next, describe_tool gives a match's optional parameters and call_tool runs it."
 )
 _SEARCH_CIVIL = ", and Civil 3D surfaces, alignments, profiles, grading and land subdivision"
+_SEARCH_BLENDER = ", and the open Blender scene"
 _CALL_TEXT = (
     "Run one catalog tool by name and return its result. Use it for a tool found with "
     "search_tools; call a tool already in your list directly, and use cad_batch for several "

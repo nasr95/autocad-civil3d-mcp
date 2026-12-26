@@ -5,6 +5,39 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.6] - 2026-12-26
+
+### Changed
+
+- **The project is now called Urban Cad_Civil3D MCP** (it was autocad-civil3d-mcp). The repository is
+  `nasr95/Urban-Cad_Civil3D-MCP`; GitHub sends the old address on to it. The package, the command and the Claude Code
+  plugin are `urban-cad-civil3d-mcp`, and the marketplace is `urban-cad-civil3d`. The commands `autocad-mcp` and
+  `autocad-civil3d-mcp` still start the server. Installs pinned to an earlier version keep their old names.
+
+### Added
+
+- 17 `blender_*` tools that work in the Blender the user has open, through a small add-on (`blender-addon-0.0.6.zip`,
+  or `urban-cad-civil3d-mcp blender-addon`): status, `blender_plan_import`, scene list, object information, a picture of
+  the viewport or the camera, add, move and delete objects, materials (also by drawing layer), sun and sky, camera,
+  import, export, render, save, undo and Python code.
+- `blender_plan_import` puts the open plan in the current scene at its levels. Run again, it renews only the plan's
+  collection and keeps the materials given to its buildings.
+- The add-on listens on 127.0.0.1 only, with a new token at every start. Python code is refused until the user allows it
+  in Blender, and again after a restart.
+- The settings `BLENDER_TOOLS=off` and `BLENDER_LINK_PORT`.
+
+The Blender part follows the design of MCP for Blender 2.3.4 by Siddharth Ahuja, the last release under the MIT licence.
+Nothing of its later GPL releases is used, and its asset services, generators and usage data are left out.
+
+### Fixed
+
+- Buildings in a Blender scene had shaded edges; their walls are flat now.
+
+### Not in 0.0.6
+
+- The Blender add-on was tried on Blender 5.3 only.
+- The items listed under "Not in 0.0.5" and below.
+
 ## [0.0.5] - 2026-12-26
 
 ### Added

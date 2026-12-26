@@ -333,8 +333,11 @@ def _release_versions() -> dict[str, str]:
     ]
     found["plugin/.mcp.json pin"] = pins[0] if len(pins) == 1 else f"<{len(pins)} pins>"
 
+    # the install line names the repository, which is not spelled like the package since 0.0.6
+    urls = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["urls"]
+    repository = urls["Repository"].rsplit("/", 1)[1]
     readme_pins = re.findall(
-        rf"{re.escape(name)}@v(\d+\.\d+\.\d+)",
+        rf"{re.escape(repository)}@v(\d+\.\d+\.\d+)",
         (ROOT / "README.md").read_text(encoding="utf-8"),
     )
     found["README plugin pin"] = (
@@ -513,5 +516,5 @@ def test_the_readme_install_names_the_marketplace_and_plugin_the_manifests_defin
     marketplace = _json_file(".claude-plugin/marketplace.json")
     plugin = _json_file("plugin/.claude-plugin/plugin.json")
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert "claude plugin marketplace add nasr95/autocad-civil3d-mcp" in readme
+    assert "claude plugin marketplace add nasr95/Urban-Cad_Civil3D-MCP" in readme
     assert f"claude plugin install {plugin['name']}@{marketplace['name']}" in readme

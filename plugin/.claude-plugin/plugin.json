@@ -1,13 +1,13 @@
 {
-  "name": "autocad-civil3d-mcp",
-  "version": "0.0.5",
-  "description": "AutoCAD, Civil 3D and Architecture for AI agents: the merged server plus the premium drafting skill (plan, draw, critique, finalize).",
+  "name": "urban-cad-civil3d-mcp",
+  "version": "0.0.6",
+  "description": "AutoCAD, Civil 3D, Architecture and Blender for AI agents: the merged server plus the premium drafting skill (plan, draw, critique, finalize).",
   "author": {
     "name": "nasr95",
     "url": "https://github.com/nasr95"
   },
-  "homepage": "https://github.com/nasr95/autocad-civil3d-mcp",
-  "repository": "https://github.com/nasr95/autocad-civil3d-mcp",
+  "homepage": "https://github.com/nasr95/Urban-Cad_Civil3D-MCP",
+  "repository": "https://github.com/nasr95/Urban-Cad_Civil3D-MCP",
   "license": "MIT AND Apache-2.0",
-  "keywords": ["autocad", "civil3d", "civil-3d", "autocad-architecture", "cad", "dxf", "drafting", "mcp", "arabic"]
+  "keywords": ["autocad", "civil3d", "civil-3d", "blender", "autocad-architecture", "cad", "dxf", "drafting", "mcp", "arabic"]
 }

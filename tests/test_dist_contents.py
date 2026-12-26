@@ -38,7 +38,7 @@ with (ROOT / "pyproject.toml").open("rb") as _stream:
     _PYPROJECT = tomllib.load(_stream)
 VERSION = _PYPROJECT["project"]["version"]
 INCLUDES = _PYPROJECT["tool"]["hatch"]["build"]["targets"]["wheel"]["only-include"]
-STEM = f"autocad_civil3d_mcp-{VERSION}"
+STEM = f"urban_cad_civil3d_mcp-{VERSION}"
 
 
 def _one_member_per_include() -> list[str]:
@@ -156,7 +156,7 @@ def test_an_sdist_without_the_build_inputs_fails(tmp_path: Path) -> None:
 
 
 def test_distributions_of_another_version_fail(tmp_path: Path) -> None:
-    other = tmp_path / "autocad_civil3d_mcp-0.0.1-py3-none-any.whl"
+    other = tmp_path / "urban_cad_civil3d_mcp-0.0.1-py3-none-any.whl"
     with zipfile.ZipFile(other, "w") as archive:
         archive.writestr("server.py", "x")
     _write_sdist(tmp_path)

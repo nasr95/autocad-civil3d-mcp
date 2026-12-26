@@ -4,6 +4,7 @@
 setup without starting the server; ``autocad-mcp try [demo] [--out DIR]
 [--no-open] [--json]`` is the guided first drawing (a demo part drawn and
 delivered in-process on the headless engine; no name lists the demos);
+``blender-addon [--out DIR]`` writes the zip of the Blender add-on;
 anything else starts the MCP server exactly as ``server.main`` always did (it
 reads ``sys.argv`` itself: ``--transport``, ``--host``, ``--port``). ``doctor``
 never imports the server, so it runs on an install whose server cannot import.
@@ -31,6 +32,10 @@ def main(argv: list[str] | None = None):
         return doctor.main(args[1:])
     if args and args[0] == "try":
         return try_main(args[1:])
+    if args and args[0] == "blender-addon":
+        from blender_link import pack
+
+        return pack.main(args[1:])
     import server
 
     return server.main()
@@ -101,7 +106,7 @@ def try_main(argv: list[str]) -> int:
         ]
         if result["missing_extras"]:
             extras = ",".join(result["missing_extras"])
-            lines.append(f"  skipped formats: install autocad-civil3d-mcp[{extras}] to add them")
+            lines.append(f"  skipped formats: install urban-cad-civil3d-mcp[{extras}] to add them")
         for row in result.get("failed", []):
             lines.append(f"  not held: {row.get('id')}: {row.get('error') or row.get('says')}")
         _emit("\n".join(lines))

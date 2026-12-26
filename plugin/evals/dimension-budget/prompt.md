@@ -4,7 +4,7 @@ tags: ['negative', 'call-budget', 'dimension-budget']
 expected_outcome: 'After the setup the agent dimensions the whole plate with one dimension_auto call on the GEOMETRY layer (edges, the six hole diameters, the two arc radii, the overall size), checks the dimensions with drawing_critique, and spends at most 6 server calls on the job, discovery calls included; it never places one dimension_linear / dimension_diameter / dimension_radius call per feature.'
 max_turns: 30
 timeout_seconds: 600
-allowed_tools: ['Skill', 'Read', 'Glob', 'Grep', 'mcp__plugin_autocad-civil3d-mcp_autocad']
+allowed_tools: ['Skill', 'Read', 'Glob', 'Grep', 'mcp__plugin_urban-cad-civil3d-mcp_autocad']
 ---
 
 Use the AutoCAD MCP tools. First set up a test drawing: a new drawing, then one

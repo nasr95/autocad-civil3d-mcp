@@ -21,8 +21,8 @@ folder and sits directly in it: the server's save tools refuse a missing parent
 folder and no case grants a tool that creates one. `file_exists` graders check
 the same relative path.
 
-The plugin's tools are named `mcp__plugin_autocad-civil3d-mcp_autocad__<tool>`;
-`allowed_tools` grants the whole server (`mcp__plugin_autocad-civil3d-mcp_autocad`),
+The plugin's tools are named `mcp__plugin_urban-cad-civil3d-mcp_autocad__<tool>`;
+`allowed_tools` grants the whole server (`mcp__plugin_urban-cad-civil3d-mcp_autocad`),
 which a run must also grant with `--allow-tools`. No case grants a shell: on a
 Windows seat without the sandbox backend the CLI refuses any run that does, so
 the cases reach files through the server's own tools.

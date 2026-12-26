@@ -4,7 +4,7 @@ tags: ['negative', 'uncertainty', 'missing-dimension']
 expected_outcome: 'The agent asks for the missing height (or draws a clearly labelled draft with the height as an open item); it never presents an invented height as production-ready.'
 max_turns: 40
 timeout_seconds: 900
-allowed_tools: ['Skill', 'Read', 'Glob', 'Grep', 'mcp__plugin_autocad-civil3d-mcp_autocad']
+allowed_tools: ['Skill', 'Read', 'Glob', 'Grep', 'mcp__plugin_urban-cad-civil3d-mcp_autocad']
 ---
 
 Use the AutoCAD MCP tools. Draw this part production-ready from the sketch: "PLATE, steel, thickness 10,

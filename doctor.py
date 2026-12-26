@@ -193,7 +193,7 @@ def check_package(ctx: Context) -> Row:
     from importlib.metadata import version as dist_version
 
     try:
-        installed: str | None = dist_version("autocad-civil3d-mcp")
+        installed: str | None = dist_version("urban-cad-civil3d-mcp")
     except PackageNotFoundError:
         installed = None
     core = {name: _has(name) for name in ("fastmcp", "ezdxf")}
@@ -219,7 +219,7 @@ def check_package(ctx: Context) -> Row:
             "Reinstall it as the README says.",
         )
     absent = [name for name, ok in extras.items() if not ok]
-    summary = f"autocad-civil3d-mcp {_version()}" + (
+    summary = f"urban-cad-civil3d-mcp {_version()}" + (
         f"; extras missing: {', '.join(absent)}" if absent else "; every extra installed"
     )
     if sys.platform == "win32" and not extras["com"]:
@@ -228,7 +228,7 @@ def check_package(ctx: Context) -> Row:
             "warn",
             summary + " (live AutoCAD needs [com])",
             detail,
-            'pip install "autocad-civil3d-mcp[com]"',
+            'pip install "urban-cad-civil3d-mcp[com]"',
         )
     return Row("package", "ok", summary, detail)
 
@@ -308,7 +308,7 @@ def _live_probe(ctx: Context) -> Row:
             "skip",
             f"pywin32 is not installed: no live check ({exc})",
             {"progid": progid},
-            'pip install "autocad-civil3d-mcp[com]"',
+            'pip install "urban-cad-civil3d-mcp[com]"',
         )
     except Exception as exc:  # noqa: BLE001 - not running, or refused
         return Row(
@@ -769,7 +769,7 @@ def check_clients(ctx: Context) -> Row:
         "skip",
         "no Claude Desktop, Claude Code, Cursor, Codex or OpenCode entry launches this server",
         detail,
-        'Add {"command": "uvx", "args": ["--from", "git+https://github.com/nasr95/autocad-civil3d-mcp", "autocad-mcp"]} to your client\'s MCP servers.',
+        'Add {"command": "uvx", "args": ["--from", "git+https://github.com/nasr95/Urban-Cad_Civil3D-MCP", "autocad-mcp"]} to your client\'s MCP servers.',
     )
 
 
@@ -837,7 +837,7 @@ def _run_one(check_id: str, check: Callable[[Context], Row], ctx: Context) -> di
             "fail",
             f"the check raised {type(exc).__name__}: {exc}",
             {"exception": type(exc).__name__},
-            "Report this output at https://github.com/nasr95/autocad-civil3d-mcp/issues",
+            "Report this output at https://github.com/nasr95/Urban-Cad_Civil3D-MCP/issues",
         )
     return row.to_dict()
 

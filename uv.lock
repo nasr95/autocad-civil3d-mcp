@@ -71,70 +71,6 @@ wheels = [
 ]
 
 [[package]]
-name = "autocad-civil3d-mcp"
-version = "0.0.5"
-source = { editable = "." }
-dependencies = [
-    { name = "ezdxf" },
-    { name = "fastmcp" },
-    { name = "jsonschema" },
-    { name = "pydantic" },
-    { name = "pypdf" },
-]
-
-[package.optional-dependencies]
-com = [
-    { name = "pillow" },
-    { name = "pywin32", marker = "sys_platform == 'win32'" },
-]
-full = [
-    { name = "matplotlib" },
-    { name = "openpyxl" },
-    { name = "pillow" },
-    { name = "pywin32", marker = "sys_platform == 'win32'" },
-]
-office = [
-    { name = "openpyxl" },
-]
-pdf = [
-    { name = "matplotlib" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "pytest" },
-    { name = "pytest-asyncio" },
-    { name = "pytest-cov" },
-    { name = "ruff" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "ezdxf", specifier = ">=1.4,<2" },
-    { name = "fastmcp", specifier = ">=3.4.5,<4" },
-    { name = "jsonschema", specifier = ">=4.20,<5" },
-    { name = "matplotlib", marker = "extra == 'full'", specifier = ">=3.8" },
-    { name = "matplotlib", marker = "extra == 'pdf'", specifier = ">=3.8" },
-    { name = "openpyxl", marker = "extra == 'full'", specifier = ">=3.1" },
-    { name = "openpyxl", marker = "extra == 'office'", specifier = ">=3.1" },
-    { name = "pillow", marker = "extra == 'com'", specifier = ">=10.0" },
-    { name = "pillow", marker = "extra == 'full'", specifier = ">=10.0" },
-    { name = "pydantic", specifier = ">=2.0,<3" },
-    { name = "pypdf", specifier = ">=5.0,<8" },
-    { name = "pywin32", marker = "sys_platform == 'win32' and extra == 'com'", specifier = ">=306" },
-    { name = "pywin32", marker = "sys_platform == 'win32' and extra == 'full'", specifier = ">=306" },
-]
-provides-extras = ["com", "pdf", "office", "full"]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "pytest", specifier = ">=8.0" },
-    { name = "pytest-asyncio", specifier = ">=0.23" },
-    { name = "pytest-cov", specifier = ">=5.0" },
-    { name = "ruff", specifier = "==0.16.1" },
-]
-
-[[package]]
 name = "backports-tarfile"
 version = "1.2.0"
 source = { registry = "https://pypi.org/simple" }
@@ -2602,6 +2538,70 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/de/e9/59de6d87b41bf76f2a9ce5cd750bfd977312f2a831b78b142ef95f431487/uncalled_for-0.7.0.tar.gz", hash = "sha256:4ab3b32a9467a947597ca1435636b1238e658b6c7a61639e1a2c11f9b3130070", size = 61618, upload-time = "2026-12-13T15:42:04.98Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/87/72/12d38c126874d030323bb747946348e0d6252ddc3155ee8c82ae9b61fc57/uncalled_for-0.7.0-py3-none-any.whl", hash = "sha256:9fd20178d7b485c753b2ea72387e10c23256feefd852ac7e6474d53bd01d718d", size = 23224, upload-time = "2026-12-13T15:42:03.886Z" },
+]
+
+[[package]]
+name = "urban-cad-civil3d-mcp"
+version = "0.0.6"
+source = { editable = "." }
+dependencies = [
+    { name = "ezdxf" },
+    { name = "fastmcp" },
+    { name = "jsonschema" },
+    { name = "pydantic" },
+    { name = "pypdf" },
+]
+
+[package.optional-dependencies]
+com = [
+    { name = "pillow" },
+    { name = "pywin32", marker = "sys_platform == 'win32'" },
+]
+full = [
+    { name = "matplotlib" },
+    { name = "openpyxl" },
+    { name = "pillow" },
+    { name = "pywin32", marker = "sys_platform == 'win32'" },
+]
+office = [
+    { name = "openpyxl" },
+]
+pdf = [
+    { name = "matplotlib" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+    { name = "pytest-cov" },
+    { name = "ruff" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "ezdxf", specifier = ">=1.4,<2" },
+    { name = "fastmcp", specifier = ">=3.4.5,<4" },
+    { name = "jsonschema", specifier = ">=4.20,<5" },
+    { name = "matplotlib", marker = "extra == 'full'", specifier = ">=3.8" },
+    { name = "matplotlib", marker = "extra == 'pdf'", specifier = ">=3.8" },
+    { name = "openpyxl", marker = "extra == 'full'", specifier = ">=3.1" },
+    { name = "openpyxl", marker = "extra == 'office'", specifier = ">=3.1" },
+    { name = "pillow", marker = "extra == 'com'", specifier = ">=10.0" },
+    { name = "pillow", marker = "extra == 'full'", specifier = ">=10.0" },
+    { name = "pydantic", specifier = ">=2.0,<3" },
+    { name = "pypdf", specifier = ">=5.0,<8" },
+    { name = "pywin32", marker = "sys_platform == 'win32' and extra == 'com'", specifier = ">=306" },
+    { name = "pywin32", marker = "sys_platform == 'win32' and extra == 'full'", specifier = ">=306" },
+]
+provides-extras = ["com", "pdf", "office", "full"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "pytest", specifier = ">=8.0" },
+    { name = "pytest-asyncio", specifier = ">=0.23" },
+    { name = "pytest-cov", specifier = ">=5.0" },
+    { name = "ruff", specifier = "==0.16.1" },
 ]
 
 [[package]]

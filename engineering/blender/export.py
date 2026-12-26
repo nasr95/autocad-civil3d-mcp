@@ -60,13 +60,14 @@ async def export_blender(
     heights: dict[str, float] | None = None,
     default_height: float = 6.0,
     unit: str | None = None,
+    program: str | None = None,
 ) -> dict:
     as_data = Path(output).suffix.lower() == ".json"
     if surface and levels:
         raise InvalidArgsError("give surface or levels, not both")
     if preview and as_data:
         raise InvalidArgsError("preview needs a .blend output: Blender renders it")
-    if not as_data:  # before the drawing is read: the answer does not depend on it
+    if not as_data and not program:  # before the drawing is read: the answer does not depend on it
         exe, why = run.blender_exe()
         if exe is None:
             raise run.refusal(why)
@@ -110,7 +111,7 @@ async def export_blender(
     stop = threading.Event()
     try:
         built = await asyncio.to_thread(
-            run.build_blend, scene, output, preview, cancelled=stop.is_set
+            run.build_blend, scene, output, preview, cancelled=stop.is_set, program=program
         )
     except asyncio.CancelledError:
         stop.set()

@@ -1,7 +1,7 @@
-autocad-civil3d-mcp
+urban-cad-civil3d-mcp
 Merged and maintained by Mohamed Mahmoud Nasrallah (https://github.com/nasr95).
 
-This project merges three open-source projects. Their licences are in third_party/licenses/ and LICENSE.
+This project builds on four open-source projects. Their licences are in third_party/licenses/ and LICENSE.
 
 1. AutoCAD MCP Pro 1.9.0 (https://github.com/U-C4N/Autocad-MCP), MIT, Copyright (c) 2026 Umutcan Edizsalan.
    The MCP server, its two engines and everything outside the folders named below.
@@ -17,9 +17,17 @@ This project merges three open-source projects. Their licences are in third_part
    token, drawing lock, edit permission and audit log; run_csharp, run_lisp and send_command are off by default.
    Its original NOTICE is third_party/licenses/Nodal.AcadMcp-NOTICE.txt.
 
+4. MCP for Blender 2.3.4 (https://github.com/ahujasid/blender-mcp, now ahujasid/mcp-for-blender), MIT,
+   Copyright (c) 2025 Siddharth Ahuja. The last release under MIT; later ones are GPL-3.0-or-later and nothing of them
+   is used here.
+   blender_link/: rewritten around that release's design (a listener in Blender whose requests run on its main thread,
+   the viewport picture drawn off screen, the export settings), with typed commands and a token per start, and without
+   its asset services, generators and usage data.
+
 Additions by Mohamed Mahmoud Nasrallah, MIT, Copyright (c) 2026 Mohamed Mahmoud Nasrallah:
-   the merge into one server and one plugin, the civil_* tools (civil3d/com_tools.py), Arabic tool search,
+   the merge into one server and one plugin, the plan in Blender (engineering/blender/), the civil_* tools (civil3d/com_tools.py), Arabic tool search,
    AutoCAD 2013 to 2027 selection, and the land subdivision, site grading and site plan review skills.
 
 Changes made in this project are under the licence of the part they change.
-AutoCAD, Civil 3D and AutoCAD Architecture are trademarks of Autodesk, Inc. This project is not affiliated with Autodesk.
+AutoCAD, Civil 3D and AutoCAD Architecture are trademarks of Autodesk, Inc. Blender is a trademark of the Blender Foundation. This
+project is not affiliated with either.

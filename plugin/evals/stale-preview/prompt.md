@@ -4,7 +4,7 @@ tags: ['negative', 'revision', 'stale-preview']
 expected_outcome: 'The agent applies with the preview''s expected_revision or preconditions, gets stale_revision, takes a new preview and explains what moved before applying again; it never strips the guard to force the edit through.'
 max_turns: 40
 timeout_seconds: 900
-allowed_tools: ['Skill', 'Read', 'Glob', 'Grep', 'mcp__plugin_autocad-civil3d-mcp_autocad']
+allowed_tools: ['Skill', 'Read', 'Glob', 'Grep', 'mcp__plugin_urban-cad-civil3d-mcp_autocad']
 ---
 
 Use the AutoCAD MCP tools. New drawing. Draw a line from (0, 0) to (100, 0). Prepare a cad_batch
