@@ -614,15 +614,17 @@ class CadSearchTransform(BM25SearchTransform):
 _SEARCH_TEXT = (
     "Search this server's full tool catalog for a job. Start here when no tool in your list "
     "does it: the catalog covers files, drawing and editing, layers, blocks, dimensions, "
-    "layouts, PDF and DXF export and drawing checks{civil}. Returns one line per match with its "
-    "risk (read, write or destructive), purpose and required parameters, or says that nothing "
-    "matched. Next, describe_tool gives a match's optional parameters and call_tool runs it."
+    "layouts, PDF and DXF export and drawing checks{civil}. Query by action and object "
+    "('split a block into plots'); risk='read' leaves out every tool that edits. Returns one line "
+    "per match: risk (read, write, destructive), purpose and required parameters, or says "
+    "nothing matched. Next, describe_tool gives a match's optional parameters and call_tool runs it."
 )
 _SEARCH_CIVIL = ", and Civil 3D surfaces, alignments, profiles, grading and land subdivision"
 _CALL_TEXT = (
-    "Run one catalog tool by name and return its own result. Use it for a tool found with "
+    "Run one catalog tool by name and return its result. Use it for a tool found with "
     "search_tools; call a tool already in your list directly, and use cad_batch for several "
-    "calls at once. The effect is the target's: a read tool changes nothing, a write or "
+    "calls at once. The target's parameters all go inside arguments, never beside name: "
+    "{name: 'layer_create', arguments: {name: 'ROAD'}}. A read tool changes nothing, a write or "
     "destructive one changes the drawing. Arguments are checked first. A failure returns kind, "
     "hint and retryable; an unknown name runs nothing."
 )

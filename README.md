@@ -34,7 +34,7 @@
 
 للأمانة: حسب Claude إحداثيات التخطيط بكود Python ثم رسمها بالأداة في 223 نداء زمنها 195 ثانية. سرعة العرض معدلة للشرح، والمشهد ثلاثي الأبعاد إظهار في Blender من إحداثيات الرسم نفسها. [الفيديو كاملًا](https://github.com/nasr95/autocad-civil3d-mcp/releases/download/v0.0.1/demo-civil3d-2027.mp4).
 
-**الإصدار: ألفا 0.0.2.** أوصاف أوضح للأدوات التي يراها المساعد أولًا، وإصلاحات صغيرة. الرجاء تجربته على نسخة من الرسم وليس على الملف الأصلي، حتى تكتمل اختبارات الأداة تمامًا.
+**الإصدار: ألفا 0.0.3.** أدوات Civil 3D تعمل الآن في دفعة واحدة، وتجربة أدوات `civil_` على Civil 3D 2026. الرجاء تجربته على نسخة من الرسم وليس على الملف الأصلي، حتى تكتمل اختبارات الأداة تمامًا.
 
 </div>
 
@@ -54,7 +54,7 @@ Merged and developed by the servant of Allah **Mohamed Mahmoud Nasrallah** ([nas
 
 **From the first sketch to the last detail.** The animation above is a neighbourhood of 22.96 hectares around a lake, carried out by Claude Opus through this tool in Civil 3D 2027 on a training site. AutoCAD tools drew the plan: streets, parks, 102 plots averaging 708.9 m², villas, apartment blocks, a mosque and a school. Civil 3D tools then made the existing and the design surface on the same drawing. The first design had 80,477 m³ of cut and 159,289 m³ of fill. Lowering it by 36 cm gave 114,861 m³ of cut and 114,869 m³ of fill. Then comes the fine grading: profiles for 25 streets with longitudinal slopes from 0.31% to 2.18%, the entrance and finished floor level (FFL) of every villa, and a cross section from the road centreline to the building above the existing ground. Read back from the drawing, the levels at 43 street junctions agree within 0.1 mm. Claude computed the layout coordinates with Python code, then drew them through the tool in 223 calls that took 195 seconds. The playback speed is adjusted for the explanation, and the 3D scene is a Blender visualisation of the same coordinates. [Full video](https://github.com/nasr95/autocad-civil3d-mcp/releases/download/v0.0.1/demo-civil3d-2027.mp4).
 
-**Version: Alpha 0.0.2.** Clearer descriptions for the tools an assistant sees first, and small fixes. Please try it on a copy of your drawing, not on the original file, until its testing is complete.
+**Version: Alpha 0.0.3.** Civil 3D tools now run in one batch, and the `civil_` tools were tried on Civil 3D 2026. Please try it on a copy of your drawing, not on the original file, until its testing is complete.
 
 [The full guide in English is below](#english)
 
@@ -100,15 +100,15 @@ Merged and developed by the servant of Allah **Mohamed Mahmoud Nasrallah** ([nas
 1. تأكد من وجود uv وGit. الناقص منهما ركبه بالأمر: winget install astral-sh.uv أو winget install Git.Git
 2. اعرف إصدارات AutoCAD وCivil 3D الموجودة على الجهاز وأخبرني بها.
 3. اربط الأداة بالمساعد. شغّل هذا الأمر أولًا وانتظر حتى ينتهي، فهو ينزل المكتبات مرة واحدة ويفحص الجهاز:
-     uvx --from "autocad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/autocad-civil3d-mcp@v0.0.2" autocad-mcp doctor
+     uvx --from "autocad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/autocad-civil3d-mcp@v0.0.3" autocad-mcp doctor
    ثم:
    - في Claude Code شغّل:
      claude plugin marketplace add nasr95/autocad-civil3d-mcp
      claude plugin install autocad-civil3d-mcp@autocad-civil3d
    - في Codex شغّل:
-     codex mcp add autocad-civil3d --env DISCOVERY_MODE=search -- uvx --from "autocad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/autocad-civil3d-mcp@v0.0.2" autocad-mcp
+     codex mcp add autocad-civil3d --env DISCOVERY_MODE=search -- uvx --from "autocad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/autocad-civil3d-mcp@v0.0.3" autocad-mcp
    - في أي برنامج آخر: أضف مقطع JSON الموجود في ملف README إلى إعدادات MCP، واحتفظ بالإعدادات الموجودة كما هي.
-4. إذا وجدت Civil 3D 2026 أو 2027 فقط: نزّل civil3d-plugin-0.0.2.zip من صفحة Releases في المشروع،
+4. إذا وجدت Civil 3D 2026 أو 2027 فقط: نزّل civil3d-plugin-0.0.3.zip من صفحة Releases في المشروع،
    وقارن بصمة SHA256 بالمكتوبة هناك، وفك الضغط، واطلب مني إغلاق Civil 3D، ثم شغّل install.ps1.
    إذا كان الإصدار أقدم فاترك هذه الخطوة، فالأدوات الأساسية وأدوات civil_ تعمل من إصدار 2013.
 5. اطلب مني إعادة تشغيل المساعد وفتح رسم تجريبي، ثم اعرض ملخص الرسم للتأكد من نجاح التركيب.
@@ -118,7 +118,7 @@ Merged and developed by the servant of Allah **Mohamed Mahmoud Nasrallah** ([nas
 
 **أولًا: الإضافة داخل Civil 3D**
 
-1. حمّل الملف `civil3d-plugin-0.0.2.zip` من [صفحة الإصدارات](https://github.com/nasr95/autocad-civil3d-mcp/releases) وفك ضغطه.
+1. حمّل الملف `civil3d-plugin-0.0.3.zip` من [صفحة الإصدارات](https://github.com/nasr95/autocad-civil3d-mcp/releases) وفك ضغطه.
 2. أغلق Civil 3D، ثم شغّل الأمر التالي من داخل المجلد:
 
 </div>
@@ -140,7 +140,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 </div>
 
 ```powershell
-uvx --from "autocad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/autocad-civil3d-mcp@v0.0.2" autocad-mcp doctor
+uvx --from "autocad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/autocad-civil3d-mcp@v0.0.3" autocad-mcp doctor
 ```
 
 <div dir="rtl">
@@ -170,7 +170,7 @@ claude plugin install autocad-civil3d-mcp@autocad-civil3d
       "command": "uvx",
       "args": [
         "--from",
-        "autocad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/autocad-civil3d-mcp@v0.0.2",
+        "autocad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/autocad-civil3d-mcp@v0.0.3",
         "autocad-mcp"
       ],
       "env": { "DISCOVERY_MODE": "search" }
@@ -266,13 +266,14 @@ claude plugin install autocad-civil3d-mcp@autocad-civil3d
 
 | ما تم | النتيجة |
 |---|---|
-| اختبارات الخادم الآلية | نجح 8059 اختبارًا من 8060 بإصدارات المكتبات المثبتة في `uv.lock`، والباقي عبارة بحث معروف أنها غير مدعومة بعد |
+| اختبارات الخادم الآلية | نجح 8066 اختبارًا من 8067 بإصدارات المكتبات المثبتة في `uv.lock`، والباقي عبارة بحث معروف أنها غير مدعومة بعد |
 | بناء الإضافة لإصداري 2026 و2027 | تم |
 | اختبارات أكواد الإضافة | نجحت كلها، وعددها 62 |
 | التشغيل داخل Civil 3D 2027 | نجح تشغيل 47 أداة على رسم فارغ: أسطح ومحور وقطاع وتقسيم أرض ومجسم وفراغ وبلاطة وتراجع |
 | أدوات `civil_` داخل Civil 3D 2027 | نجحت كلها، وعددها 18، وطابقت كميات الحفر والردم الحساب اليدوي. قائمة القطع جُربت على رسم ليس فيه قطع |
-| أدوات `civil_` داخل Civil 3D من 2013 إلى 2026 | **لم تُجرب بعد**، وهي تستخدم واجهة COM التي توفرها Autodesk في هذه الإصدارات |
-| التشغيل داخل Civil 3D 2026 | **لم يتم بعد** |
+| أدوات `civil_` داخل Civil 3D 2026 | نجحت كلها، وعددها 18، داخل دفعات `cad_batch`. وعند فشل خطوة رجع الرسم كما كان. قائمة القطع جُربت على رسم ليس فيه قطع |
+| أدوات `civil_` داخل Civil 3D من 2013 إلى 2025 | **لم تُجرب بعد**، وهي تستخدم واجهة COM التي توفرها Autodesk في هذه الإصدارات |
+| الإضافة داخل Civil 3D 2026 | **لم تُجرب بعد** |
 | التحميل التلقائي بعد التركيب بملف `install.ps1` | **لم يتم بعد**، وتم تحميل الإضافة في التجربة بالأمر `NETLOAD` |
 | إصدارات AutoCAD الأقدم من 2013 إلى 2025 | الكود مجهز لها واختباراته الآلية ناجحة، **ولم تُجرب داخل البرنامج نفسه بعد** |
 | باقي أدوات الإضافة | لم تُجرب واحدة واحدة داخل البرنامج |
@@ -350,15 +351,15 @@ Ask me before you download any file or run any installer, and do not close any o
 1. Check that uv and Git are installed. If one is missing: winget install astral-sh.uv or winget install Git.Git
 2. Find which AutoCAD and Civil 3D releases are on this computer and tell me.
 3. Connect the tool to the assistant. First run this and wait until it ends; it downloads the libraries once and checks the computer:
-     uvx --from "autocad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/autocad-civil3d-mcp@v0.0.2" autocad-mcp doctor
+     uvx --from "autocad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/autocad-civil3d-mcp@v0.0.3" autocad-mcp doctor
    Then:
    - In Claude Code, run:
      claude plugin marketplace add nasr95/autocad-civil3d-mcp
      claude plugin install autocad-civil3d-mcp@autocad-civil3d
    - In Codex, run:
-     codex mcp add autocad-civil3d --env DISCOVERY_MODE=search -- uvx --from "autocad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/autocad-civil3d-mcp@v0.0.2" autocad-mcp
+     codex mcp add autocad-civil3d --env DISCOVERY_MODE=search -- uvx --from "autocad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/autocad-civil3d-mcp@v0.0.3" autocad-mcp
    - In any other client, add the JSON block from the README to its MCP settings and keep the existing settings.
-4. Only if Civil 3D 2026 or 2027 is installed: download civil3d-plugin-0.0.2.zip from the project's Releases page,
+4. Only if Civil 3D 2026 or 2027 is installed: download civil3d-plugin-0.0.3.zip from the project's Releases page,
    compare its SHA256 with the one written there, unzip it, ask me to close Civil 3D, then run install.ps1.
    With an older release skip this step: the core tools and the civil_ tools work from release 2013.
 5. Ask me to restart the assistant and open a test drawing, then show a summary of the drawing to confirm it works.
@@ -368,7 +369,7 @@ Ask me before you download any file or run any installer, and do not close any o
 
 **1. The plugin inside Civil 3D**
 
-Download `civil3d-plugin-0.0.2.zip` from the [releases page](https://github.com/nasr95/autocad-civil3d-mcp/releases) and unzip it. Close Civil 3D, then run this in the unzipped folder:
+Download `civil3d-plugin-0.0.3.zip` from the [releases page](https://github.com/nasr95/autocad-civil3d-mcp/releases) and unzip it. Close Civil 3D, then run this in the unzipped folder:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\install.ps1
@@ -381,7 +382,7 @@ Open Civil 3D and type `MCPSTATUS` to check that the plugin is running. An earli
 Run this once before you connect the assistant. It downloads the libraries (more than 50 MB), checks the computer, and can take several minutes on a slow connection. Without it, the assistant may give up on the first start before the download ends:
 
 ```powershell
-uvx --from "autocad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/autocad-civil3d-mcp@v0.0.2" autocad-mcp doctor
+uvx --from "autocad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/autocad-civil3d-mcp@v0.0.3" autocad-mcp doctor
 ```
 
 Then, in Claude Code, run the two `claude plugin` commands shown in the Arabic section above. In Claude Desktop, or any other MCP client, add the JSON block shown above to its settings file.
@@ -458,13 +459,14 @@ The numbers in the skills are guidance. The project's code and the authority's r
 
 | Item | Result |
 |---|---|
-| Automated server tests | 8059 of 8060 passed with the library versions in `uv.lock`. The other one is a search phrase known to be missing |
+| Automated server tests | 8066 of 8067 passed with the library versions in `uv.lock`. The other one is a search phrase known to be missing |
 | Plugin build for 2026 and 2027 | Done |
 | Plugin code tests | All 62 passed |
 | Running inside Civil 3D 2027 | 47 tools worked on an empty drawing: surface, alignment, profile, land subdivision, solid, space, slab and undo |
 | `civil_` tools inside Civil 3D 2027 | All 18 worked, and cut and fill matched the hand calculation. The parcel list was tried on a drawing without parcels |
-| `civil_` tools inside Civil 3D 2013 to 2026 | **Not tried yet**. They use the COM interface Autodesk ships with those releases |
-| Running inside Civil 3D 2026 | **Not done yet** |
+| `civil_` tools inside Civil 3D 2026 | All 18 worked, inside `cad_batch` batches. When a step failed, the drawing went back to what it was. The parcel list was tried on a drawing without parcels |
+| `civil_` tools inside Civil 3D 2013 to 2025 | **Not tried yet**. They use the COM interface Autodesk ships with those releases |
+| The plugin inside Civil 3D 2026 | **Not tried yet** |
 | Automatic loading after `install.ps1` | **Not done yet**. The plugin was loaded with `NETLOAD` in the test |
 | AutoCAD 2013 to 2025 | The code supports them and its automated tests pass. **Not tried inside these releases yet** |
 | The other plugin tools | Not tried one by one inside the program |

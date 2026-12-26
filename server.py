@@ -5490,12 +5490,53 @@ def _batch_denied_tools() -> frozenset[str]:
     denied = {"cad_batch"}
     for tool in _local_tool_components():
         cad = (getattr(tool, "meta", None) or {}).get("cad") or {}
-        # The plugin's tools change the drawing outside the backend, so a batch
-        # could neither checkpoint nor roll them back; the civil_* tools were
-        # not tried inside one.
-        if cad.get("cost") == "escape" or tool.name in PLUGIN_TOOL_NAMES | CIVIL_COM_TOOL_NAMES:
+        if cad.get("cost") == "escape":
             denied.add(tool.name)
     return frozenset(denied)
+
+
+def _batch_plugin_write_problem(name: str, requested: str) -> str | None:
+    """Why a plugin tool that edits cannot run in this batch, or None (0.0.3).
+
+    The plugin edits the drawing outside this backend, so no checkpoint of ours
+    is known to cover it: the caller has to say what a failure leaves behind.
+    """
+    from civil3d import engine
+
+    if engine.CONFIRM_MODE:
+        return (
+            f"{name!r} asks for a confirmation first (CIVIL3D_MCP_CONFIRM=1), which a batch "
+            "cannot answer. Call it directly."
+        )
+    if requested in ("auto", "rollback"):
+        return (
+            f"{name!r} edits the drawing through the Civil 3D plugin, and a batch cannot promise "
+            "to roll that back. Pass on_error='stop' to keep what ran before a failure."
+        )
+    return None
+
+
+def _batch_plugin_payload(outcome) -> Any:
+    """A plugin tool's answer as data: it comes as text, JSON where it has fields.
+
+    ``raw_decode`` because a note for the reader may follow the JSON; the note
+    is kept. A picture stays out of the batch's reply and is counted.
+    """
+    content = list(getattr(outcome, "content", None) or ())
+    text = "\n\n".join(part.text for part in content if getattr(part, "text", None))
+    images = sum(1 for part in content if getattr(part, "type", None) == "image")
+    try:
+        data, end = json.JSONDecoder().raw_decode(text.lstrip())
+        note = text.lstrip()[end:].strip()
+    except ValueError:
+        data, note = text, ""
+    if not isinstance(data, dict):
+        data = {"text": data} if isinstance(data, str) else {"items": data}
+    if note:
+        data["note"] = note
+    if images:
+        data["images_omitted"] = images
+    return data
 
 
 def _batch_read_only_tools() -> frozenset[str]:
@@ -5878,6 +5919,18 @@ def _batch_literal_handles(args: dict) -> list[str]:
     return found
 
 
+def _batch_row_handles(row: dict) -> list[str]:
+    """A planned step's literal handles, but for a Civil 3D or plugin tool.
+
+    The pre-check reads a DXF copy of the drawing, which leaves Civil 3D
+    objects out: a live surface would read as missing. Those tools check their
+    own handles.
+    """
+    if row["tool"] in PLUGIN_TOOL_NAMES or row["tool"] in CIVIL_COM_TOOL_NAMES:
+        return []
+    return _batch_literal_handles(row["_args"])
+
+
 def _batch_handle_refs(plans: list[dict]) -> list[dict]:
     """``{i, tool, handle}`` for every literal handle the pre-check reads (1.8-09).
 
@@ -5889,7 +5942,7 @@ def _batch_handle_refs(plans: list[dict]) -> list[dict]:
     for row in plans:
         if row.get("status") != "valid":
             continue
-        for handle in _batch_literal_handles(row["_args"]):
+        for handle in _batch_row_handles(row):
             ref = {"i": row["i"], "tool": row["tool"], "handle": handle}
             if "item" in row:  # AC1: an element of a literal for_each list
                 ref["item"] = row["item"]
@@ -6388,12 +6441,13 @@ async def cad_batch(
     ctx: Context = None,
 ) -> dict:
     """Run an ordered list of tool calls in one round trip, feeding earlier results into
-    later steps. Use it for any job of two or more steps (draw, edit, layers, checks);
-    call the tool itself for one. It cannot run c3d_*, civil_*, aca_* and acad_* tools.
-    Every step is checked before any runs, so one bad step means nothing happens. If a
-    step fails later in a batch that edits, the whole batch is rolled back by default.
-    At most 250 steps. Returns one row per step: its handle, or the full result with
-    verbose=true.
+    later steps: give a step bind 'a', then write '$a' where its handle goes. Use it for
+    any job of two or more steps (draw, edit, layers, civil_* surfaces, checks); call the
+    tool itself for one. Every step is checked before any runs, so one bad step means
+    nothing happens. If a step fails later in a batch that edits, the whole batch is
+    rolled back by default. Plugin tools (c3d_*, aca_*, acad_*) that edit cannot be, so
+    they need on_error='stop'. At most 250 steps. Returns one row per step: its handle,
+    or the full result with verbose=true.
 
     N calls collapse into one request/response pair, and `bind` lets a later
     step reference an earlier step's result so handles never have to be echoed
@@ -6467,6 +6521,12 @@ async def cad_batch(
 
     CHANGES: `changes` {added, deleted, counts, complete} sums the steps; a
     failed batch reports `partial_changes`.
+
+    CIVIL 3D: civil_* steps run on the same drawing and roll back with the rest
+    (AutoCAD's undo; tried on Civil 3D 2026 and 2027). A plugin step (c3d_*, aca_*,
+    acad_*) runs in the plugin: reads run in any batch, an edit only with on_error
+    'stop' or 'continue', and what it changed stays. Their results come back whole,
+    and their handles are checked by the tool itself, not before the batch.
 
     NOT CALLABLE from a batch: the raw command/LISP escape hatches, and
     cad_batch itself. Call those directly. A step the server's tool policy
@@ -6616,7 +6676,14 @@ async def cad_batch(
                     )
                 else:
                     detail = _validate_batch_args(tool.parameters or {}, args)
-                    if detail:
+                    blocked = (
+                        _batch_plugin_write_problem(name, mode)
+                        if name in PLUGIN_TOOL_NAMES and name not in read_only
+                        else None
+                    )
+                    if blocked:
+                        _invalid("refused", blocked)
+                    elif detail:
                         _invalid("invalid_args", f"{name}: {detail}")
                     else:
                         row["_args"] = args
@@ -6668,7 +6735,7 @@ async def cad_batch(
         valid = [row for row in plans if row["status"] == "valid"]
         preview = await make_preview(
             _backend(ctx),
-            handles=sorted({h for row in valid for h in _batch_literal_handles(row["_args"])}),
+            handles=sorted({h for row in valid for h in _batch_row_handles(row)}),
             planned=[_batch_planned_row(row) for row in valid],
         )
         preview_dict = preview.to_dict()
@@ -6922,6 +6989,8 @@ async def cad_batch(
             await watch.after()
         executed += 1
         structured = getattr(outcome, "structured_content", None)
+        if structured is None and name in PLUGIN_TOOL_NAMES:
+            structured = _batch_plugin_payload(outcome)
         # A tool may decline *by value* instead of raising: an `is_error` result
         # from the refusal middleware, or an `{"ok": False, ...}` payload. Both
         # mean the step did not do its work, and counting either as succeeded is
@@ -6939,22 +7008,34 @@ async def cad_batch(
             failed += 1
             declined_payload = structured if isinstance(structured, dict) else {}
             capability = declined_payload.get("capability")
+            kind = "unsupported" if capability else "refused"
+            state = "refused"
+            if name in PLUGIN_TOOL_NAMES and declined_payload.get("kind") in ERROR_KINDS:
+                # The plugin's own typed refusal, as a direct call reports it.
+                kind = declined_payload["kind"]
+                state = declined_payload.get("record_state") or _STATE_OF_KIND.get(kind, "refused")
             row["status"] = "error"
             row["error"] = {
-                "kind": "unsupported" if capability else "refused",
+                "kind": kind,
                 **({"capability": capability} if capability else {}),
                 "message": _compact_batch_message(
-                    str(declined_payload.get("error") or "the tool declined")
+                    str(
+                        declined_payload.get("error")
+                        or declined_payload.get("message")
+                        or "the tool declined"
+                    )
                 ),
                 "operation_id": step.operation_id,
             }
-            annotate(row["error"], "refused")
+            annotate(row["error"], state)
+            if name in PLUGIN_TOOL_NAMES and declined_payload.get("hint"):
+                row["error"]["hint"] = declined_payload["hint"]
             changed = _change_summary(backend, name, step_mark, None)
             if step_mark is not None:
                 step_changes.append(changed)
             journal.finish(
                 step,
-                "refused",
+                state,
                 error_kind=row["error"]["kind"],
                 document=_identity_of(backend),
                 changes=changed,
@@ -6971,7 +7052,9 @@ async def cad_batch(
         if plan["_bind"]:
             row["bind"] = plan["_bind"]
         row["status"] = "ok"
-        row["result"] = _compact_batch_result(structured, verbose)
+        # entity_get cannot give back what a Civil 3D or plugin tool says of an object
+        whole = verbose or name in PLUGIN_TOOL_NAMES or name in CIVIL_COM_TOOL_NAMES
+        row["result"] = _compact_batch_result(structured, whole)
         log.info("BATCH %d/%d %-38s ok", position + 1, total, name)
         return row, structured, True
 

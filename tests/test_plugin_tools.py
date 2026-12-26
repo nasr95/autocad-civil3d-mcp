@@ -76,8 +76,122 @@ def test_costs_match_what_the_tool_can_do(merged):
     assert cost["c3d_code_execute"] == cost["c3d_code_query"] == cost["c3d_lisp_run"] == "escape"
 
 
-def test_a_batch_never_runs_them(merged):
-    assert (merged.PLUGIN_TOOL_NAMES | merged.CIVIL_COM_TOOL_NAMES) <= merged._batch_denied_tools()
+def test_a_batch_refuses_only_the_ones_that_run_code(merged):
+    """Up to 0.0.2 it refused them all."""
+    denied = merged._batch_denied_tools()
+    cost = {name: tool.meta["cad"]["cost"] for name, tool in _tools(merged).items()}
+    for name in merged.PLUGIN_TOOL_NAMES | merged.CIVIL_COM_TOOL_NAMES:
+        assert (name in denied) == (cost[name] == "escape"), name
+
+
+class _Bridge:
+    """The plugin's side of ``engine.plugin_call``: what each tool answers, and what was asked."""
+
+    def __init__(self, answers):
+        self.answers, self.asked = answers, []
+
+    def __call__(self, tool, args, dry_run=False, read_only=False):
+        self.asked.append((tool, args))
+        answer = self.answers[tool]
+        if isinstance(answer, Exception):
+            raise answer
+        return dict(answer) if isinstance(answer, dict) else answer, None
+
+
+async def _batch(merged, monkeypatch, answers, steps, **options):
+    from fastmcp import Client
+
+    from civil3d import engine
+
+    bridge = _Bridge(answers)
+    monkeypatch.setenv("AUTOCAD_MCP_BACKEND", "ezdxf")
+    monkeypatch.setattr(engine, "plugin_call", bridge)
+    monkeypatch.setattr(engine, "_active_dwg_path", lambda: None)
+    async with Client(merged.mcp) as client:
+        await client.call_tool("drawing_new", {})
+        result = await client.call_tool(
+            "cad_batch", {"steps": steps, **options}, raise_on_error=False
+        )
+    return bridge, result
+
+
+LINE = {"tool": "c3d_drafting_line", "args": {"start": [0, 0], "end": [1, 1]}, "bind": "l"}
+
+
+def _edit(merged):
+    """A plugin edit and a plugin read that take a handle, whatever they are called."""
+    names = merged.PLUGIN_TOOL_NAMES
+    assert {"c3d_drafting_line", "c3d_surface_info", "c3d_modify_move"} <= names
+
+
+@pytest.mark.asyncio
+async def test_a_plugin_edit_needs_the_caller_to_give_up_the_rollback(merged, monkeypatch):
+    for options in ({}, {"on_error": "rollback"}, {"dry_run": True}):
+        bridge, result = await _batch(merged, monkeypatch, {}, [LINE], **options)
+        text = str(result.structured_content)
+        assert "on_error='stop'" in text and bridge.asked == [], options
+
+
+@pytest.mark.asyncio
+async def test_plugin_steps_run_feed_each_other_and_report_whole(merged, monkeypatch):
+    _edit(merged)
+    answers = {
+        "drafting.line": {"handle": "2A3", "length": 1.41},
+        "modify.move": {"moved": 1},
+        "surface.info": {"handle": "7", "min": 99.0},
+    }
+    move = {
+        "tool": "c3d_modify_move",
+        "args": {"handles": ["$l"], "from": [0, 0], "to": [1, 0]},
+    }
+    look = {"tool": "c3d_surface_info", "args": {"surface": "EG"}}
+    bridge, result = await _batch(merged, monkeypatch, answers, [LINE, move, look], on_error="stop")
+    payload = result.structured_content
+    assert payload["ok"] is True, payload
+    assert bridge.asked[1][1]["handles"] == ["2A3"]
+    assert payload["results"][0]["result"]["length"] == 1.41
+    assert payload["results"][2]["result"]["min"] == 99.0
+    assert payload["atomicity"]["rolled_back"] is False
+
+
+@pytest.mark.asyncio
+async def test_a_plugin_read_runs_in_any_batch(merged, monkeypatch):
+    look = {"tool": "c3d_surface_info", "args": {"surface": "EG"}}
+    _, result = await _batch(merged, monkeypatch, {"surface.info": {"min": 99.0}}, [look])
+    assert result.structured_content["ok"] is True
+
+
+@pytest.mark.asyncio
+async def test_a_plugin_failure_keeps_its_kind_and_stops_the_batch(merged, monkeypatch):
+    from civil3d import bridge as plugin_bridge
+
+    refused = plugin_bridge.Civil3DError("Drawing lock: nothing was changed.")
+    refused.kind = "drawing_changed"
+    look = {"tool": "c3d_surface_info", "args": {"surface": "EG"}}
+    bridge, result = await _batch(
+        merged, monkeypatch, {"drafting.line": refused}, [LINE, look], on_error="stop"
+    )
+    first, second = result.structured_content["results"]
+    assert first["error"]["kind"] == "active_document_changed"
+    assert "c3d_doc_info" in first["error"]["hint"]
+    assert second["status"] == "skipped" and len(bridge.asked) == 1
+
+
+@pytest.mark.asyncio
+async def test_a_batch_cannot_answer_the_confirm_mode(merged, monkeypatch):
+    from civil3d import engine
+
+    monkeypatch.setattr(engine, "CONFIRM_MODE", True)
+    bridge, result = await _batch(merged, monkeypatch, {}, [LINE], on_error="stop")
+    assert result.is_error and "directly" in str(result.structured_content) and not bridge.asked
+
+
+def test_a_civil_step_is_left_to_check_its_own_handle(merged):
+    """The pre-check reads a DXF copy, which has no surfaces or alignments in it."""
+    row = {"i": 0, "status": "valid", "_args": {"handle": "70B8"}}
+    civil = {**row, "tool": "civil_alignment_from_polyline"}
+    assert merged._batch_handle_refs([civil]) == []
+    assert merged._batch_handle_refs([{**row, "tool": "entity_get"}]) != []
 
 
 def test_the_unguarded_tools_are_not_listed(merged):

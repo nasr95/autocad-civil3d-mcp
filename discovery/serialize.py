@@ -310,7 +310,14 @@ def pinned_card(tool: Tool) -> Tool:
         if isinstance(prop, dict) and isinstance(prop.get("description"), str):
             prop["description"] = _sentences_within(prop["description"], PIN_PARAM_CHARS)
     lead = _first_paragraph(full_description(tool)) or _summary(tool)
-    return tool.model_copy(update={"description": f"{lead} {PIN_POINTER}", "parameters": schema})
+    # The search summary in ``meta`` says again what the description now says; the
+    # registered tool and describe_tool keep it.
+    meta = dict(tool.meta or {})
+    if isinstance(meta.get("cad"), dict):
+        meta["cad"] = {key: value for key, value in meta["cad"].items() if key != "summary"}
+    return tool.model_copy(
+        update={"description": f"{lead} {PIN_POINTER}", "parameters": schema, "meta": meta}
+    )
 
 
 def _copy_schema(value: Any) -> Any:

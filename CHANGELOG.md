@@ -5,6 +5,37 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.3] - 2026-12-26
+
+### Added
+
+- `cad_batch` runs Civil 3D steps. The `civil_*` tools run in it like any other step and roll back with the rest when a
+  step fails: tried on Civil 3D 2026 (points added to a surface, an alignment and a profile, all undone and read back)
+  and on 2027 (a new surface and a survey point).
+- The plugin's tools (`c3d_*`, `aca_*`, `acad_*`) run in it too. Reading ones run in any batch. Editing ones need
+  `on_error="stop"` or `"continue"`, as a batch cannot promise to roll the plugin back; without it nothing runs and the
+  answer says so. The tools that run code stay outside.
+- `SECURITY.md`: how to report a problem, and what the tool can reach.
+
+### Changed
+
+- The texts of `cad_batch`, `call_tool` and `search_tools` explain their parameters: how one step feeds the next, where
+  the target's parameters go, how to word a search.
+
+### Fixed
+
+- `layer_delete` in a running AutoCAD names the missing layer. It answered with a raw COM error.
+
+### Tested
+
+- All 18 `civil_*` tools on Civil 3D 2026.
+
+### Not in 0.0.3
+
+- Plugin steps in a batch were tested against a simulated plugin, not inside Civil 3D. Undoing them from a batch is not
+  offered.
+- The items listed under "Not in 0.0.1" and "Not in 0.0" below.
+
 ## [0.0.2] - 2026-12-26
 
 ### Changed

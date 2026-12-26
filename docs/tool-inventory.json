@@ -1,7 +1,7 @@
 {
   "_comment": "GENERATED FILE - do not edit by hand. Derived from the live FastMCP component registry; regenerate with `python scripts/generate_tool_inventory.py`.",
   "schema_version": 3,
-  "package_version": "0.0.2",
+  "package_version": "0.0.3",
   "totals": {
     "tools": 260,
     "resources": 13,

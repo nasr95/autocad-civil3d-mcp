@@ -8721,7 +8721,12 @@ class ComBackend(ComCheckpoints, AutoCADBackend):
     async def layer_delete(self, name) -> dict:
         def _sync():
             doc = _acad_doc()
-            lyr = doc.Layers.Item(name)
+            try:
+                lyr = doc.Layers.Item(name)
+            except _COM_ERROR as exc:
+                if (exc.args[0] if exc.args else 0) in _NOT_A_HANDLE_ANSWER:
+                    raise
+                raise RuntimeError(f"Layer '{name}' not found.") from None
             lyr.Delete()
             return {"ok": True, "deleted": name}
 

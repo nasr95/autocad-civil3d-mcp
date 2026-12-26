@@ -92,7 +92,7 @@
       "ceiling": 650,
       "gate": "ci",
       "owner": "0.0.2 (1.8-11 held it at 250)",
-      "raised": "0.0.2, 2026-12-26: the listed texts now say when to use each tool, what it returns and how it fails, and every parameter is described. Glama's review of 0.0.1 rated the one-line texts 2.7 to 3.4 of 5, mostly for those gaps. Measured 574 tokens prompt payload, 607 wire.",
+      "raised": "0.0.2, 2026-12-26: the listed texts now say when to use each tool, what it returns and how it fails, and every parameter is described. Glama's review of 0.0.1 rated the one-line texts 2.7 to 3.4 of 5, mostly for those gaps. Measured 616 tokens prompt payload, 649 wire on 0.0.3.",
       "source": "plan section 4: idle catalog of a plugin user and the search row, 503 (wire) -> <= 250",
       "note": "Held on both bases: the 503 the rival compared was the wire payload.",
       "measured": "1.8-11, 2026-11-03: 220 tokens prompt payload (922 chars), 230 wire - the three synthetic tools with one-line texts, no output schema, no _meta and no anyOf/additionalProperties noise (DISCOVERY_PINNED empty); flipped to ci"
@@ -103,7 +103,7 @@
       "ceiling": 2000,
       "gate": "ci",
       "owner": "0.0.2 (1.8-11 held it at 1,500)",
-      "raised": "0.0.2, 2026-12-26: the listed texts now say when to use each tool, what it returns and how it fails, and every parameter is described. Glama's review of 0.0.1 rated the one-line texts 2.7 to 3.4 of 5, mostly for those gaps. Measured 1,688 tokens prompt payload, 1,986 wire, 6 tools: about 660 more per session than 0.0.1. The ceiling is the one the v3 benchmark task token_budget has always held (TOKEN_CEILING in benchmarks/adapters/autocad_mcp_pro.py); the first draft of the texts broke it and was shortened.",
+      "raised": "0.0.2, 2026-12-26: the listed texts now say when to use each tool, what it returns and how it fails, and every parameter is described. Glama's review of 0.0.1 rated the one-line texts 2.7 to 3.4 of 5, mostly for those gaps. Measured 1,757 tokens prompt payload, 1,992 wire on 0.0.3, 6 tools: about 730 more per session than 0.0.1. The ceiling is the one the v3 benchmark task token_budget has always held (TOKEN_CEILING in benchmarks/adapters/autocad_mcp_pro.py); the first draft of the texts broke it and was shortened.",
       "source": "plan section 4: search + the default pins <= 1,500",
       "note": "Spike S1 measured search + the three proposed pins (cad_batch, drawing_info, entity_list) at 11,437 wire characters, ~2,730 tokens, cad_batch's docstring alone ~1,360. 1.8-11 lists a pin as a shortened card (discovery/serialize.py pinned_card): the same input schema - every property, type, enum, default, bound and the required list - with the description cut to its first paragraph plus 'Full description: describe_tool.' and each parameter description to whole sentences within 250 characters. The registered tool, its full-catalog listing and describe_tool keep the untouched text; nothing a call is validated against changed.",
       "measured": "1.8-11, 2026-11-03: 1,003 tokens prompt payload (4,202 chars), 1,277 wire, 6 tools; the plan's 1,500 holds as measured, flipped to ci. 1.8-25 release tree: 1,026 prompt (4,299 chars), 1,300 wire, 23 tokens over 1.8-11's figure and still under the ceiling"

@@ -303,3 +303,33 @@ async def test_system_status_reports_no_abandoned_job_headless(tmp_path):
     await backend.connect()
     status = await server.system_status(ctx=_Ctx(backend))
     assert "abandoned_job" in status and status["abandoned_job"] is None
+
+
+async def test_deleting_a_layer_that_is_not_there_names_it_live(monkeypatch):
+    """It answered with AutoCAD's own COM tuple up to 0.0.2; a lost connection stays one."""
+    from backends import com_backend as cb
+
+    class _ComError(Exception):
+        pass
+
+    class _Layers:
+        code = -2147352567  # DISP_E_EXCEPTION, "Key not found" (Civil 3D 2026 and 2027)
+
+        def Item(self, name):
+            raise _ComError(self.code, "Exception occurred.", None, None)
+
+    class _Doc:
+        Layers = _Layers()
+
+    async def run(self, job):
+        return job()
+
+    monkeypatch.setattr(cb, "_COM_ERROR", _ComError)
+    monkeypatch.setattr(cb, "_acad_doc", _Doc)
+    monkeypatch.setattr(cb.ComBackend, "_run", run)
+    layer_delete = cb.ComBackend.layer_delete.__wrapped__
+    with pytest.raises(RuntimeError, match="Layer 'ROAD' not found"):
+        await layer_delete(object.__new__(cb.ComBackend), "ROAD")
+    _Layers.code = next(iter(cb._CONNECTION_LOST))
+    with pytest.raises(_ComError):
+        await layer_delete(object.__new__(cb.ComBackend), "ROAD")

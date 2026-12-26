@@ -546,8 +546,8 @@ report the growth check compares against from 1.8.0 on):
 | idle | `default` (`DISCOVERY_MODE=off`, 253 tools) | 65,594 tokens | `ci` | 59,138 prompt / 78,391 wire (1.7.0: 62,471 / 89,350) |
 | idle | `lean` (68 tools) | 18,842 | `ci` | 16,182 / 21,189 - over its ceiling at W2 start (18,961) and flipped to `ci` by the W3 `Details:` split |
 | idle | `packs_core` (192 tools) | 43,997 | `ci` | 40,722 / 55,169 - over at W2 start (44,235), flipped the same way |
-| idle | `search` (3 tools) | 650 | `ci` | 574 / 607 since 0.0.2, whose texts say when to use each tool (1.8.0: 220 / 230 under a ceiling of 250) |
-| idle | `search_pinned` (6 tools, the default) | 2,000 | `ci` | 1,688 / 1,986 since 0.0.2 (1.8.0: 1,026 / 1,300 under a ceiling of 1,500) |
+| idle | `search` (3 tools) | 650 | `ci` | 616 / 649 on 0.0.3, whose texts say when to use each tool (1.8.0: 220 / 230 under a ceiling of 250) |
+| idle | `search_pinned` (6 tools, the default) | 2,000 | `ci` | 1,757 / 1,992 on 0.0.3 (1.8.0: 1,026 / 1,300 under a ceiling of 1,500) |
 | idle | `instructions` | 250 | `ci` | 199 tokens (1.7.0: 461) |
 | result | `system_status_1000_rows` | +300 bytes | `release` | +18 bytes at 1,002 journal rows |
 | result | `critique_500_summary` | 2,500 chars | `release` | 735 chars for 500 issues |

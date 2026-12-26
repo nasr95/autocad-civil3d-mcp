@@ -34,7 +34,7 @@ _HEAD = "AutoCAD & Civil 3D MCP drives AutoCAD live (COM) or edits DXF files hea
 #: Kept while the plugin's tools are listed; c3d_guide holds their long rules.
 _PLUGIN = (
     "c3d_* (Civil 3D), aca_* (Architecture) and acad_* tools run in AutoCAD through its plugin: "
-    "read c3d_guide before the first; cad_batch can't run them."
+    "read c3d_guide before the first; in cad_batch their edits need on_error='stop'."
 )
 _BATCH = "Batch first; never one call per entity:"
 _SAFETY = (
