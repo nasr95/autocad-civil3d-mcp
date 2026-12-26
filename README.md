@@ -18,7 +18,7 @@
 
 ## من أول كروكي وإسكتش لحد آخر تفصيلة
 
-[![حي سكني كامل من التخطيط إلى التسوية داخل Civil 3D 2027](docs/assets/demo.webp)](https://github.com/nasr95/Urban-Cad_Civil3D-MCP/releases/download/v0.0.1/demo-civil3d-2027.mp4)
+[![حي سكني كامل: التخطيط والتسوية داخل Civil 3D 2027 ثم الإظهار في Blender](docs/assets/demo.webp)](https://github.com/nasr95/Urban-Cad_Civil3D-MCP/releases/download/v0.0.6/demo-urban-cad-civil3d.mp4)
 
 حي سكني على 54.7 فدان (0.23 كم²) حول بحيرة، نفذه Claude Opus من خلال الأداة داخل Civil 3D 2027 على أرض تدريبية، على ثلاث مراحل:
 
@@ -26,13 +26,13 @@
 |---|---|---|
 | 1. أدوات AutoCAD | الحدود والشوارع والبلوكات و102 قطعة متوسط مساحتها 708.9 م² والمباني والشجر | إحداثيات محسوبة تُرسم مباشرة: Polyline و Hatch و Block، وكل عنصر على طبقته |
 | 2. أدوات Civil 3D | سطح الأرض والحفر والردم وميول الشوارع ومناسيب المداخل | سطح TIN و Volume Surface للكميات، ومحور Alignment وقطاع طولي Profile لكل شارع |
-| 3. Blender، خارج الأداة | إظهار المشروع بعد التنفيذ | نموذج ثلاثي الأبعاد من إحداثيات الرسم ومناسيبه |
+| 3. Blender، خارج الأداة | إظهار المشروع بعد التنفيذ | نموذج ثلاثي الأبعاد من إحداثيات الرسم ومناسيبه، حتى البردورة ومناسيب مدخل المشروع ومدخل فيلا |
 
 التصميم الأول كان حفره 80,477 م³ وردمه 159,289 م³. وبعد تنزيله 36 سم أصبح الحفر 114,861 م³ والردم 114,869 م³، والأرقام مقروءة من الرسم.
 
 بعدها التسوية التفصيلية: قطاعات طولية لـ25 شارعًا بميل طولي من 0.31% إلى 2.18% مقروء من Civil 3D، ومدخل ومنسوب تشطيب الدور الأرضي (FFL) لكل فيلا، وقطاع عرضي من محور الطريق إلى المبنى فوق خط الأرض الطبيعية. وبمراجعة المناسيب من الرسم: أكبر فرق عند 43 تقاطع شوارع هو 0.1 مم.
 
-للأمانة: حسب Claude إحداثيات التخطيط بكود Python ثم رسمها بالأداة في 223 نداء زمنها 195 ثانية. سرعة العرض معدلة للشرح، والمشهد ثلاثي الأبعاد إظهار في Blender من إحداثيات الرسم نفسها. [الفيديو كاملًا](https://github.com/nasr95/Urban-Cad_Civil3D-MCP/releases/download/v0.0.1/demo-civil3d-2027.mp4).
+للأمانة: حسب Claude إحداثيات التخطيط بكود Python ثم رسمها بالأداة في 223 نداء زمنها 195 ثانية. سرعة العرض معدلة للشرح، والمشهد ثلاثي الأبعاد إظهار في Blender من إحداثيات الرسم نفسها. [الفيديو كاملًا، 3:05 دقيقة](https://github.com/nasr95/Urban-Cad_Civil3D-MCP/releases/download/v0.0.6/demo-urban-cad-civil3d.mp4).
 
 **الإصدار: ألفا 0.0.6.** اسم جديد للأداة (كان اسمها autocad-civil3d-mcp)، و17 أداة تعمل داخل Blender المفتوح أمامك. الرجاء تجربته على نسخة من الرسم وليس على الملف الأصلي، حتى تكتمل اختبارات الأداة تمامًا.
 
@@ -52,7 +52,7 @@ Merged and developed by the servant of Allah **Mohamed Mahmoud Nasrallah** ([nas
 
 > **Please note:** this tool was not built from zero. It is built on existing open source MCP servers: [AutoCAD MCP Pro](https://github.com/U-C4N/Autocad-MCP), [Civil 3D MCP](https://github.com/ctrlxbruce/Autocad-Civil3D-MCP), [Nodal.AcadMcp](https://github.com/ed-fos/autocad-mcp) and [MCP for Blender](https://github.com/ahujasid/mcp-for-blender) in its MIT release 2.3.4. Our work is comparing them, merging them into one tool, adding the Arabic search, and unifying the safety rules and the installation.
 
-**From the first sketch to the last detail.** The animation above is a neighbourhood of 54.7 feddan (0.23 km²) around a lake, carried out by Claude Opus through this tool in Civil 3D 2027 on a training site. AutoCAD tools drew the plan: streets, parks, 102 plots averaging 708.9 m², villas, apartment blocks, a mosque and a school. Civil 3D tools then made the existing and the design surface on the same drawing. The first design had 80,477 m³ of cut and 159,289 m³ of fill. Lowering it by 36 cm gave 114,861 m³ of cut and 114,869 m³ of fill. Then comes the fine grading: profiles for 25 streets with longitudinal slopes from 0.31% to 2.18%, the entrance and finished floor level (FFL) of every villa, and a cross section from the road centreline to the building above the existing ground. Read back from the drawing, the levels at 43 street junctions agree within 0.1 mm. Claude computed the layout coordinates with Python code, then drew them through the tool in 223 calls that took 195 seconds. The playback speed is adjusted for the explanation, and the 3D scene is a Blender visualisation of the same coordinates. [Full video](https://github.com/nasr95/Urban-Cad_Civil3D-MCP/releases/download/v0.0.1/demo-civil3d-2027.mp4).
+**From the first sketch to the last detail.** The animation above is a neighbourhood of 54.7 feddan (0.23 km²) around a lake, carried out by Claude Opus through this tool in Civil 3D 2027 on a training site. AutoCAD tools drew the plan: streets, parks, 102 plots averaging 708.9 m², villas, apartment blocks, a mosque and a school. Civil 3D tools then made the existing and the design surface on the same drawing. The first design had 80,477 m³ of cut and 159,289 m³ of fill. Lowering it by 36 cm gave 114,861 m³ of cut and 114,869 m³ of fill. Then comes the fine grading: profiles for 25 streets with longitudinal slopes from 0.31% to 2.18%, the entrance and finished floor level (FFL) of every villa, and a cross section from the road centreline to the building above the existing ground. Read back from the drawing, the levels at 43 street junctions agree within 0.1 mm. Claude computed the layout coordinates with Python code, then drew them through the tool in 223 calls that took 195 seconds. The playback speed is adjusted for the explanation, and the 3D scene is a Blender visualisation of the same coordinates, made outside the tool, down to the curb and the levels at the project entrance and at one villa. [Full video, 3:05](https://github.com/nasr95/Urban-Cad_Civil3D-MCP/releases/download/v0.0.6/demo-urban-cad-civil3d.mp4).
 
 **Version: Alpha 0.0.6.** A new name (it was autocad-civil3d-mcp), and 17 tools that work in the Blender you have open. Please try it on a copy of your drawing, not on the original file, until its testing is complete.
 

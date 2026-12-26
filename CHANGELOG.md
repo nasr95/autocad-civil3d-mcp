@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The texts every client loads are shorter again: naming the Blender tools had put the search tool 5 tokens over its
   limit of 650.
+- A new demo film (3:05): the 3D part is longer and shows the project entrance, the curb and one villa with their levels.
 
 ## [0.0.6] - 2026-12-26
 
