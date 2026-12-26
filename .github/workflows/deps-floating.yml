@@ -24,6 +24,14 @@ on:
     - cron: "17 6 * * 1"
   workflow_dispatch:
 
+# The jobs only read the repository.
+permissions:
+  contents: read
+
+# The jobs only read the repository.
+permissions:
+  contents: read
+
 jobs:
   floating:
     runs-on: ubuntu-latest

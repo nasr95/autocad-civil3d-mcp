@@ -4,7 +4,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "${AUTOCAD_MCP_SOURCE:-autocad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/autocad-civil3d-mcp@v0.0.3}",
+        "${AUTOCAD_MCP_SOURCE:-autocad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/autocad-civil3d-mcp@v0.0.4}",
         "autocad-mcp"
       ],
       "env": {

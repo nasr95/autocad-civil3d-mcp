@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.4] - 2026-12-26
+
+### Security
+
+- The libraries pinned in `uv.lock` are up to date: Dependabot reported 82 alerts on the old ones (Pillow, Authlib,
+  certifi, PyJWT, mcp, dnspython and others). The lock is what CI and the Glama image install. A new `uvx` install
+  takes the newest versions the ranges allow, so it did not use the old ones. One medium alert on Pillow has no fixed
+  version yet.
+- The GitHub workflows only get read access to the repository.
+
+### Changed
+
+- The pattern that reads an ISO 286 fit code is written without an overlapping range (CodeQL). It accepts the same codes.
+
+### Not in 0.0.4
+
+- The items listed under "Not in 0.0.3" and below.
+
 ## [0.0.3] - 2026-12-26
 
 ### Added

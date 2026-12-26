@@ -179,9 +179,10 @@ async def test_a_polylines_vertices_are_in_the_dump(backend):
 
     dump = (await backend.analysis_list_properties(poly.handle))["dxf_attributes"]
 
-    assert [_numbers(pt) for pt in dump["points"]] == pytest.approx(
-        [(0.0, 0.0), (10.0, 0.0), (10.0, 10.0)]
-    )
+    points = [_numbers(pt) for pt in dump["points"]]
+    assert len(points) == 3
+    for point, expected in zip(points, [(0.0, 0.0), (10.0, 0.0), (10.0, 10.0)], strict=True):
+        assert point == pytest.approx(expected)
 
 
 async def test_a_polyline_vertex_carries_its_bulge(backend):
