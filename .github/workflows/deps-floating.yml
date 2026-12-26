@@ -28,10 +28,6 @@ on:
 permissions:
   contents: read
 
-# The jobs only read the repository.
-permissions:
-  contents: read
-
 jobs:
   floating:
     runs-on: ubuntu-latest

@@ -1,6 +1,6 @@
 {
   "name": "autocad-civil3d-mcp",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "description": "AutoCAD, Civil 3D and Architecture for AI agents: the merged server plus the premium drafting skill (plan, draw, critique, finalize).",
   "author": {
     "name": "nasr95",

@@ -153,6 +153,8 @@ FILE_KIND_OUTCOMES = {
     "save_failed": ("failed", False, "file"),
     # K1: no converter route produced a DXF - nothing was opened.
     "dwg_conversion_failed": ("refused", False, "dependency"),
+    # Blender ran and made no scene: it was attempted, and nothing was written.
+    "blender_failed": ("failed", False, "dependency"),
 }
 
 

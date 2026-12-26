@@ -137,7 +137,7 @@ def test_readme_names_the_stage_2_surface(readme, needle):
 
 def test_readme_states_the_registered_tool_count(readme):
     inventory = json.loads(_read("docs/tool-inventory.json"))["totals"]["tools"]
-    assert inventory == 260
+    assert inventory == 261
     assert f"{inventory} tools" in readme
     assert not re.search(r"\b258\b", readme), "a stale 258 is still in README.md"
 

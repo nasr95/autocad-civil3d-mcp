@@ -50,6 +50,8 @@ DEFAULT_MAX_HTTP_BODY_BYTES = 8 * 1024 * 1024
 
 #: Default ``ACCORECONSOLE_TIMEOUT_S`` (K1): a conversion measured 1-2 s here.
 DEFAULT_ACCORECONSOLE_TIMEOUT_S = 60.0
+#: Default ``BLENDER_TIMEOUT_S``: a scene and its preview measured 10-40 s here.
+DEFAULT_BLENDER_TIMEOUT_S = 300.0
 
 #: ``LISP_POLICY`` values (1.8-18, ``security_lisp.py``); the first is the default.
 LISP_POLICIES: tuple[str, ...] = ("read", "denylist", "off")
@@ -246,6 +248,24 @@ class Settings:
             ) from None
         if value <= 0:
             raise ValueError(f"ACCORECONSOLE_TIMEOUT_S={raw!r}: must be more than 0 seconds")
+        return value
+
+    @property
+    def blender_path(self) -> str:
+        """``BLENDER_PATH``: the program ``drawing_export_blender`` starts. Unset finds
+        the newest install, ``off`` disables it. Read live."""
+        return os.environ.get("BLENDER_PATH", "").strip()
+
+    @property
+    def blender_timeout_s(self) -> float:
+        """``BLENDER_TIMEOUT_S`` (default 300): an overrun kills Blender. Read live."""
+        raw = os.environ.get("BLENDER_TIMEOUT_S", "").strip()
+        try:
+            value = float(raw) if raw else DEFAULT_BLENDER_TIMEOUT_S
+        except ValueError:
+            value = 0.0
+        if value <= 0:
+            raise ValueError(f"BLENDER_TIMEOUT_S={raw!r}: expected a number of seconds above 0")
         return value
 
     def __init__(self):

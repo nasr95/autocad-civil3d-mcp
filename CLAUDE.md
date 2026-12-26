@@ -9,6 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 `server.py` registers them at import when `PLUGIN_TOOLS` allows it (`auto`: Windows only); the tests turn them off.
 `docs/upstream/` is the archive of the original projects; `CHANGELOG.md` holds this project's releases only.
 The server's name is `server.SERVER_NAME`. The texts of the six listed tools (`discovery/transform.py`, the first docstring paragraph of the pinned ones) say when to use a tool, what it returns and how it fails; `test_the_listed_texts_are_true_of_a_real_call` checks them, and the whole list stays under 2,000 wire tokens.
+`drawing_export_blender` lives in `engineering/blender/`: `scene.py` is pure (snapshot in, JSON-ready scene out), `run.py` starts Blender the way `backends/dwg_read.py` starts the console, `build_scene.py` runs inside Blender and prints `SCENE {json}`. The tests set `BLENDER_PATH=off`.
 A call with no drawing open raises `NoDocumentOpenError` (kind `no_document`), never a bare `RuntimeError`.
 Build the plugin with `scripts/plugin-build/build.ps1 -Year 2026|2027`, its bundle and zip with `bundle.ps1`.
 

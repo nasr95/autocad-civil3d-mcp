@@ -161,6 +161,8 @@ async def test_data_extract_acaddoc_lsp_is_refused(client, tmp_path):
         ("drawing_template_save", {"path": "{dir}/t.mnl"}),
         ("pid_instrument_index", {"csv_path": "{dir}/acad.pgp"}),
         ("pipe_takeoff", {"output": "{dir}/run.bat"}),
+        ("drawing_export_blender", {"output": "{dir}/scene.py"}),
+        ("drawing_export_blender", {"output": "{dir}/s.json", "preview": "{dir}/p.exe"}),
     ],
 )
 async def test_each_writer_refuses_a_name_outside_its_kinds(client, tmp_path, tool, args):

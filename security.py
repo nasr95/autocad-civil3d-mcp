@@ -151,6 +151,7 @@ KINDS_TABLE: tuple[str, ...] = (".csv", ".xlsx")
 KINDS_CSV: tuple[str, ...] = (".csv",)
 KINDS_IMAGE: tuple[str, ...] = (".png", ".jpg")
 KINDS_REPORT: tuple[str, ...] = (".json", ".md")
+KINDS_BLENDER: tuple[str, ...] = (".blend", ".json")
 
 
 def _write_name(resolved: Path) -> str:

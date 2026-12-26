@@ -2479,6 +2479,18 @@ TOOL_ALIASES: dict[str, ToolAliases] = {
             "kat plani alanlari",
         ),
     ),
+    "drawing_export_blender": ToolAliases(
+        acad=("FBXEXPORT",),
+        synonyms=(
+            "export to blender",
+            "make a 3d model of the plan",
+            "3d visualisation of the site",
+            "extrude the buildings of a plan",
+            "massing model",
+            "render the masterplan",
+            "blend file",
+        ),
+    ),
     "lift_to_model": ToolAliases(
         acad=(),
         synonyms=(

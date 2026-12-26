@@ -193,6 +193,8 @@ ERROR_KINDS = BATCH_KINDS_1_7 + (
     # 0.0.2: a tool that needs a drawing, called with none open
     # (NoDocumentOpenError). It read as ``failed`` ("check the drawing").
     "no_document",
+    # 0.0.5: Blender ran and made no scene (engineering/blender/run.py).
+    "blender_failed",
     # #29: system_run_lisp on COM - the expression raised (LispRuntimeError),
     # or AutoCAD never ran it and the sentinel is still in USERS1.
     "lisp_runtime_error",
@@ -327,6 +329,9 @@ ERROR_TABLE: dict[str, KindSpec] = {
         "dependency",
         True,
         "AutoCAD closed, restarted or dropped the connection; the next call reattaches.",
+    ),
+    "blender_failed": KindSpec(
+        "dependency", False, "Blender made no scene; read `log`, or ask for the .json output."
     ),
     "no_document": KindSpec(
         "input", False, "No drawing is open; call drawing_new or drawing_open first."
@@ -833,6 +838,12 @@ def _file_refusal_types() -> tuple[type, ...]:
             found.append(DwgConversionError)
         except Exception as exc:  # pragma: no cover - a core module
             log.debug("dwg conversion error type unavailable: %s", exc)
+        try:
+            from engineering.blender.run import BlenderError
+
+            found.append(BlenderError)
+        except Exception as exc:  # pragma: no cover - a core module
+            log.debug("blender error type unavailable: %s", exc)
         _file_error_types = tuple(found)
     return _file_error_types
 

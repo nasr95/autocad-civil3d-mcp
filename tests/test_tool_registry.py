@@ -648,6 +648,10 @@ async def test_tool_group_sizes_are_unchanged():
     is tagged `premium` and `create` beside `lift_to_model`, its sibling, so it
     stays out of the `sheet` group the packs pin and files under `premium`
     (13 -> 14): 260 tools.
+
+    `drawing_export_blender` (the plan as a Blender scene) is tagged `drawing`
+    and `export` like the other exports and files under `drawing` (11 -> 12):
+    261 tools.
     """
     sizes = {label: len(names) for label, names in (await server._tool_groups()).items()}
     assert sizes == {
@@ -657,7 +661,7 @@ async def test_tool_group_sizes_are_unchanged():
         "blocks": 9,
         "corner_ops": 4,
         "dimensions": 5,
-        "drawing": 11,
+        "drawing": 12,  # + drawing_export_blender
         "engineering": 10,
         "entity_creation": 18,
         "entity_modification": 17,  # + entity_modify_where (1.8-12)
@@ -680,4 +684,4 @@ async def test_tool_group_sizes_are_unchanged():
         "validation": 1,
         "view": 4,
     }
-    assert sum(sizes.values()) == 260
+    assert sum(sizes.values()) == 261

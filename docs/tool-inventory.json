@@ -1,9 +1,9 @@
 {
   "_comment": "GENERATED FILE - do not edit by hand. Derived from the live FastMCP component registry; regenerate with `python scripts/generate_tool_inventory.py`.",
   "schema_version": 3,
-  "package_version": "0.0.4",
+  "package_version": "0.0.5",
   "totals": {
-    "tools": 260,
+    "tools": 261,
     "resources": 13,
     "prompts": 5,
     "groups": 28
@@ -15,7 +15,7 @@
     "blocks": 9,
     "corner_ops": 4,
     "dimensions": 5,
-    "drawing": 11,
+    "drawing": 12,
     "engineering": 10,
     "entity_creation": 18,
     "entity_modification": 17,
@@ -2073,6 +2073,36 @@
           "mech",
           "understand"
         ]
+      }
+    },
+    {
+      "name": "drawing_export_blender",
+      "group": "drawing",
+      "cost": "mutate",
+      "summary": "Turn the plan into a Blender 3D scene: ground, roads, buildings, trees.",
+      "acad": [
+        "FBXEXPORT"
+      ],
+      "synonyms": [
+        "export to blender",
+        "make a 3d model of the plan",
+        "3d visualisation of the site",
+        "extrude the buildings of a plan",
+        "massing model",
+        "render the masterplan",
+        "blend file"
+      ],
+      "tags": [
+        "drawing",
+        "export"
+      ],
+      "annotations": {
+        "title": "Export to Blender",
+        "destructiveHint": false
+      },
+      "evidence": {
+        "live": "unmeasured",
+        "smokes": []
       }
     },
     {

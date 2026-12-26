@@ -320,6 +320,12 @@ def _refuse_dwg(operation: str, path: str) -> UnsupportedCapabilityError:
     )
 
 
+def _blender_capability() -> FeatureCapability:
+    from engineering.blender.run import blender_capability
+
+    return blender_capability()
+
+
 def _raster_markup_available() -> bool:
     """numpy and Pillow importable now: ``markup_ingest``'s ``raster_markup`` (the pdf extra)."""
     from engineering.markup import raster_available
@@ -2176,6 +2182,8 @@ class EzdxfBackend(EzdxfCheckpoints, EzdxfChangeSets, AutoCADBackend):
                     else FeatureCapability(False, reason="optional_dependency_missing:openpyxl")
                 ),
                 # markup_ingest reads a scan with numpy and Pillow (the pdf extra).
+                # drawing_export_blender starts Blender; its .json output needs nothing.
+                "blender": _blender_capability(),
                 "raster_markup": (
                     FeatureCapability(True, "numpy+pillow")
                     if _raster_markup_available()

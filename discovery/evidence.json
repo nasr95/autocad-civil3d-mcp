@@ -351,6 +351,10 @@
         "understand"
       ]
     },
+    "drawing_export_blender": {
+      "live": "unmeasured",
+      "smokes": []
+    },
     "drawing_export_dwg": {
       "live": "pass",
       "smokes": [

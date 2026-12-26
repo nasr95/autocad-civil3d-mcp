@@ -79,6 +79,7 @@ from engineering.measure import is_self_intersecting, polygon_area_perimeter
 from engineering.tolerances import TOL_LOWER_DESCRIPTION, deviation_report
 from security import (
     DIRECTORY,
+    KINDS_BLENDER,
     KINDS_DRAWING,
     KINDS_DWG,
     KINDS_DXF,
@@ -483,6 +484,7 @@ _STATE_OF_KIND = {
     "process_exit": "unknown_commit",
     # K1: no route converted the DWG; nothing was opened.
     "dwg_conversion_failed": "refused",
+    "blender_failed": "failed",
     # #29: the expression ran and raised / AutoCAD never ran it.
     "lisp_runtime_error": "failed",
     "lisp_not_executed": "refused",
@@ -2236,7 +2238,7 @@ async def _apply_tool_profile(profile: str | None = None) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# ── SECTION 1: Drawing Management (12 tools) ────────────────────────────────
+# ── SECTION 1: Drawing Management (13 tools) ────────────────────────────────
 # ---------------------------------------------------------------------------
 
 
@@ -2587,6 +2589,74 @@ async def drawing_export_dxf(
     validated = validate_path(path, allow_write=True, kinds=KINDS_DXF)
     await ctx.info(f"Exporting DXF: {validated}")
     return await _backend(ctx).drawing_export_dxf(str(validated))
+
+
+@cad_tool(
+    summary="Turn the plan into a Blender 3D scene: ground, roads, buildings, trees.", cost="mutate"
+)
+@mcp.tool(
+    annotations={"title": "Export to Blender", "destructiveHint": False},
+    tags={"drawing", "export"},
+)
+async def drawing_export_blender(
+    output: Annotated[
+        str, "File to write: .blend (Blender builds it) or .json (the scene data, no Blender)"
+    ],
+    preview: Annotated[str | None, "Also render a .png picture of the scene here"] = None,
+    surface: Annotated[
+        str | None, "Civil 3D surface that gives the ground levels (drawing open in Civil 3D)"
+    ] = None,
+    levels: Annotated[
+        list[list[float]] | None,
+        Field(description="Spot levels [[x, y, z], ...] instead of a surface", max_length=5000),
+    ] = None,
+    layers: Annotated[
+        dict[str, list[str]] | None,
+        "Layers of each class, * allowed: {'building': ['A-BLDG*'], 'road': [...], 'paving': "
+        "[...], 'plot': [...], 'green': [...], 'water': [...], 'tree': [...]}. Omit to guess from the names",
+    ] = None,
+    heights: Annotated[
+        dict[str, float] | None, "Building height in metres by layer: {'VILLAS': 8, 'APT*': 20}"
+    ] = None,
+    default_height: Annotated[
+        float, Field(description="Metres, for a building `heights` does not name", gt=0, le=1000)
+    ] = 6.0,
+    unit: Annotated[
+        str | None, "Unit of the drawing (m, cm, mm, ft, in) when it does not state one"
+    ] = None,
+    ctx: Context = None,
+) -> dict:
+    """Build a 3D Blender scene from the open plan, in metres and at its real levels.
+
+    Closed outlines and hatches become buildings with a height, or roads, paving, plots,
+    green and water painted on the ground; tree blocks and circles become trees. Each building
+    keeps the handle and layer of its outline. The drawing is not changed. Without
+    `surface` or `levels` the ground is flat.
+
+    Read the answer before using the model: `layers_guessed` says the classes come from
+    layer names, `assumed_heights` counts buildings given `default_height`, `omitted`
+    lists what was left out and why, and `ground.cells_outside_surface` how much of the
+    ground the surface does not cover. It is a massing model with plain materials.
+
+    The .blend output starts the installed Blender in the background (BLENDER_PATH;
+    without it: capability `blender`); the .json output needs none.
+    """
+    from engineering.blender.export import export_blender
+
+    target = validate_path(output, allow_write=True, kinds=KINDS_BLENDER)
+    picture = validate_path(preview, allow_write=True, kinds=(".png",)) if preview else None
+    await ctx.info(f"Building a Blender scene: {target}")
+    return await export_blender(
+        _backend(ctx),
+        str(target),
+        preview=str(picture) if picture else None,
+        surface=surface,
+        levels=levels,
+        layers=layers,
+        heights=heights,
+        default_height=default_height,
+        unit=unit,
+    )
 
 
 @cad_tool(summary="Plot the drawing, or one paper-space layout, to PDF.", cost="mutate")

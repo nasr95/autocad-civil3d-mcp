@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.5] - 2026-12-26
+
+### Added
+
+- `drawing_export_blender`: the open plan as a 3D scene in Blender, in metres and on the drawing's own coordinates.
+  Closed outlines and hatches become buildings, roads, paving, plots, green areas and water; blocks and circles become
+  trees. The ground takes its levels from a Civil 3D surface or from spot levels. Heights are given by layer. The answer
+  names the layers it guessed, the heights it assumed and what it left out. `.blend` starts the installed Blender in
+  the background (`BLENDER_PATH`, `BLENDER_TIMEOUT_S`), with an optional preview picture; `.json` needs no Blender.
+- The capability `blender` in `system_capabilities`, and the error kind `blender_failed`.
+
+### Fixed
+
+- The weekly workflow that tests against the newest libraries had a repeated key since 0.0.4 and did not start.
+
+### Not in 0.0.5
+
+- The Blender scene is a massing model: no facades, no kerbs and no materials of a finished render.
+- The items listed under "Not in 0.0.3" and below.
+
 ## [0.0.4] - 2026-12-26
 
 ### Security

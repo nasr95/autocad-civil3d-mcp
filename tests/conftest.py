@@ -116,6 +116,12 @@ def no_dwg_converter(monkeypatch):
     monkeypatch.setenv("ACCORECONSOLE_PATH", "off")
 
 
+@pytest.fixture(autouse=True)
+def no_blender(monkeypatch):
+    """No test starts an installed Blender unless it says so (``tests/test_export_blender.py``)."""
+    monkeypatch.setenv("BLENDER_PATH", "off")
+
+
 def pytest_configure(config):
     config.addinivalue_line(
         "markers",

@@ -34,7 +34,7 @@
 
 للأمانة: حسب Claude إحداثيات التخطيط بكود Python ثم رسمها بالأداة في 223 نداء زمنها 195 ثانية. سرعة العرض معدلة للشرح، والمشهد ثلاثي الأبعاد إظهار في Blender من إحداثيات الرسم نفسها. [الفيديو كاملًا](https://github.com/nasr95/autocad-civil3d-mcp/releases/download/v0.0.1/demo-civil3d-2027.mp4).
 
-**الإصدار: ألفا 0.0.4.** تحديث أمني للمكتبات المثبتة. الرجاء تجربته على نسخة من الرسم وليس على الملف الأصلي، حتى تكتمل اختبارات الأداة تمامًا.
+**الإصدار: ألفا 0.0.5.** أداة جديدة تنقل المخطط إلى Blender. الرجاء تجربته على نسخة من الرسم وليس على الملف الأصلي، حتى تكتمل اختبارات الأداة تمامًا.
 
 </div>
 
@@ -54,7 +54,7 @@ Merged and developed by the servant of Allah **Mohamed Mahmoud Nasrallah** ([nas
 
 **From the first sketch to the last detail.** The animation above is a neighbourhood of 54.7 feddan (0.23 km²) around a lake, carried out by Claude Opus through this tool in Civil 3D 2027 on a training site. AutoCAD tools drew the plan: streets, parks, 102 plots averaging 708.9 m², villas, apartment blocks, a mosque and a school. Civil 3D tools then made the existing and the design surface on the same drawing. The first design had 80,477 m³ of cut and 159,289 m³ of fill. Lowering it by 36 cm gave 114,861 m³ of cut and 114,869 m³ of fill. Then comes the fine grading: profiles for 25 streets with longitudinal slopes from 0.31% to 2.18%, the entrance and finished floor level (FFL) of every villa, and a cross section from the road centreline to the building above the existing ground. Read back from the drawing, the levels at 43 street junctions agree within 0.1 mm. Claude computed the layout coordinates with Python code, then drew them through the tool in 223 calls that took 195 seconds. The playback speed is adjusted for the explanation, and the 3D scene is a Blender visualisation of the same coordinates. [Full video](https://github.com/nasr95/autocad-civil3d-mcp/releases/download/v0.0.1/demo-civil3d-2027.mp4).
 
-**Version: Alpha 0.0.4.** A security update of the pinned libraries. Please try it on a copy of your drawing, not on the original file, until its testing is complete.
+**Version: Alpha 0.0.5.** A new tool takes the plan into Blender. Please try it on a copy of your drawing, not on the original file, until its testing is complete.
 
 [The full guide in English is below](#english)
 
@@ -64,22 +64,30 @@ Merged and developed by the servant of Allah **Mohamed Mahmoud Nasrallah** ([nas
 
 ## ماذا تقدم الأداة
 
-كان العمل موزعًا على ثلاثة مشاريع مفتوحة المصدر، فدمجناها بفضل الله في خادم واحد وإضافة واحدة داخل البرنامج، بمجموع 716 أداة:
+كان العمل موزعًا على ثلاثة مشاريع مفتوحة المصدر، فدمجناها بفضل الله في خادم واحد وإضافة واحدة داخل البرنامج، بمجموع 717 أداة:
 
 | المجموعة | العدد | العمل |
 |---|---|---|
-| أدوات الأوتوكاد الأساسية | 260 | الرسم والتعديل والطبقات والأبعاد والبلوكات واللوحات والمراجعة، وتعمل أيضًا على ملفات DXF دون فتح الأوتوكاد |
+| أدوات الأوتوكاد الأساسية | 261 | الرسم والتعديل والطبقات والأبعاد والبلوكات واللوحات والمراجعة، وتعمل أيضًا على ملفات DXF دون فتح الأوتوكاد |
 | أدوات `civil_` | 18 | أساسيات Civil 3D دون تركيب الإضافة: الأسطح والحفر والردم والمحاور والقطاعات ونقاط الرفع |
 | أدوات `c3d_` | 256 | الأسطح والمحاور والقطاعات والشبكات والتسويات والمناسيب والتوقيع وتقسيم الأراضي والكميات |
 | أدوات `acad_` و`aca_` | 182 | المجسمات والبلوكات ومعالجة النوافذ المنبثقة، وعناصر AutoCAD Architecture من جدران وأبواب وشبابيك وأسقف |
 
 لا يحتاج المساعد إلى قراءة الأدوات كلها، فهو يبحث عن الأداة المناسبة بالعربية أو بالإنجليزية ثم يستخدمها.
 
+### من الرسم إلى Blender
+
+أداة `drawing_export_blender` تأخذ المخطط المفتوح وتبني منه مشهدًا ثلاثي الأبعاد في Blender بالمتر وبنفس الإحداثيات: أرض بمناسيبها، ومبانٍ بارتفاعاتها، وطرق ومسطحات خضراء ومياه وأشجار. مثال على الطلب: "انقل المخطط إلى Blender على سطح التصميم، والفيلات بارتفاع 8 متر".
+
+- المناسيب من سطح Civil 3D مفتوح، أو من نقاط منسوبية تعطيها للأداة. وبدونهما تكون الأرض مستوية.
+- النتيجة نموذج كتل بخامات بسيطة، والرسم نفسه لا يتغير. تذكر الأداة ما خمنته من أسماء الطبقات، وما تركته ولماذا.
+- ملف `.blend` يحتاج Blender على الجهاز. وملف `.json` بيانات المشهد دون Blender.
+
 ## المتطلبات
 
 | الأدوات | البرنامج المطلوب |
 |---|---|
-| الأدوات الأساسية (260) | أي إصدار من AutoCAD من 2013 إلى 2027 على Windows، ومنها Civil 3D |
+| الأدوات الأساسية (261) | أي إصدار من AutoCAD من 2013 إلى 2027 على Windows، ومنها Civil 3D |
 | الأدوات الأساسية على ملفات DXF | لا يلزم أي برنامج |
 | أدوات `civil_` (18) | أي إصدار من Civil 3D من 2013 إلى 2027 |
 | أدوات `c3d_` و`acad_` و`aca_` (438) | Civil 3D إصدار 2026 أو 2027 |
@@ -100,15 +108,15 @@ Merged and developed by the servant of Allah **Mohamed Mahmoud Nasrallah** ([nas
 1. تأكد من وجود uv وGit. الناقص منهما ركبه بالأمر: winget install astral-sh.uv أو winget install Git.Git
 2. اعرف إصدارات AutoCAD وCivil 3D الموجودة على الجهاز وأخبرني بها.
 3. اربط الأداة بالمساعد. شغّل هذا الأمر أولًا وانتظر حتى ينتهي، فهو ينزل المكتبات مرة واحدة ويفحص الجهاز:
-     uvx --from "autocad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/autocad-civil3d-mcp@v0.0.4" autocad-mcp doctor
+     uvx --from "autocad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/autocad-civil3d-mcp@v0.0.5" autocad-mcp doctor
    ثم:
    - في Claude Code شغّل:
      claude plugin marketplace add nasr95/autocad-civil3d-mcp
      claude plugin install autocad-civil3d-mcp@autocad-civil3d
    - في Codex شغّل:
-     codex mcp add autocad-civil3d --env DISCOVERY_MODE=search -- uvx --from "autocad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/autocad-civil3d-mcp@v0.0.4" autocad-mcp
+     codex mcp add autocad-civil3d --env DISCOVERY_MODE=search -- uvx --from "autocad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/autocad-civil3d-mcp@v0.0.5" autocad-mcp
    - في أي برنامج آخر: أضف مقطع JSON الموجود في ملف README إلى إعدادات MCP، واحتفظ بالإعدادات الموجودة كما هي.
-4. إذا وجدت Civil 3D 2026 أو 2027 فقط: نزّل civil3d-plugin-0.0.4.zip من صفحة Releases في المشروع،
+4. إذا وجدت Civil 3D 2026 أو 2027 فقط: نزّل civil3d-plugin-0.0.5.zip من صفحة Releases في المشروع،
    وقارن بصمة SHA256 بالمكتوبة هناك، وفك الضغط، واطلب مني إغلاق Civil 3D، ثم شغّل install.ps1.
    إذا كان الإصدار أقدم فاترك هذه الخطوة، فالأدوات الأساسية وأدوات civil_ تعمل من إصدار 2013.
 5. اطلب مني إعادة تشغيل المساعد وفتح رسم تجريبي، ثم اعرض ملخص الرسم للتأكد من نجاح التركيب.
@@ -118,7 +126,7 @@ Merged and developed by the servant of Allah **Mohamed Mahmoud Nasrallah** ([nas
 
 **أولًا: الإضافة داخل Civil 3D**
 
-1. حمّل الملف `civil3d-plugin-0.0.4.zip` من [صفحة الإصدارات](https://github.com/nasr95/autocad-civil3d-mcp/releases) وفك ضغطه.
+1. حمّل الملف `civil3d-plugin-0.0.5.zip` من [صفحة الإصدارات](https://github.com/nasr95/autocad-civil3d-mcp/releases) وفك ضغطه.
 2. أغلق Civil 3D، ثم شغّل الأمر التالي من داخل المجلد:
 
 </div>
@@ -140,7 +148,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 </div>
 
 ```powershell
-uvx --from "autocad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/autocad-civil3d-mcp@v0.0.4" autocad-mcp doctor
+uvx --from "autocad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/autocad-civil3d-mcp@v0.0.5" autocad-mcp doctor
 ```
 
 <div dir="rtl">
@@ -170,7 +178,7 @@ claude plugin install autocad-civil3d-mcp@autocad-civil3d
       "command": "uvx",
       "args": [
         "--from",
-        "autocad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/autocad-civil3d-mcp@v0.0.4",
+        "autocad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/autocad-civil3d-mcp@v0.0.5",
         "autocad-mcp"
       ],
       "env": { "DISCOVERY_MODE": "search" }
@@ -266,12 +274,13 @@ claude plugin install autocad-civil3d-mcp@autocad-civil3d
 
 | ما تم | النتيجة |
 |---|---|
-| اختبارات الخادم الآلية | نجح 8066 اختبارًا من 8067 بإصدارات المكتبات المثبتة في `uv.lock`، والباقي عبارة بحث معروف أنها غير مدعومة بعد |
+| اختبارات الخادم الآلية | نجح 8114 اختبارًا من 8115 بإصدارات المكتبات المثبتة في `uv.lock`، والباقي عبارة بحث معروف أنها غير مدعومة بعد |
 | بناء الإضافة لإصداري 2026 و2027 | تم |
 | اختبارات أكواد الإضافة | نجحت كلها، وعددها 62 |
 | التشغيل داخل Civil 3D 2027 | نجح تشغيل 47 أداة على رسم فارغ: أسطح ومحور وقطاع وتقسيم أرض ومجسم وفراغ وبلاطة وتراجع |
 | أدوات `civil_` داخل Civil 3D 2027 | نجحت كلها، وعددها 18، وطابقت كميات الحفر والردم الحساب اليدوي. قائمة القطع جُربت على رسم ليس فيه قطع |
 | أدوات `civil_` داخل Civil 3D 2026 | نجحت كلها، وعددها 18، داخل دفعات `cad_batch`. وعند فشل خطوة رجع الرسم كما كان. قائمة القطع جُربت على رسم ليس فيه قطع |
+| نقل المخطط إلى Blender من Civil 3D 2026 | نجح بمناسيب سطح مفتوح، ومناسيب المباني طابقت المحسوبة. وجُرب على مخطط الحي كاملًا (126 مبنى) بأرض مستوية |
 | أدوات `civil_` داخل Civil 3D من 2013 إلى 2025 | **لم تُجرب بعد**، وهي تستخدم واجهة COM التي توفرها Autodesk في هذه الإصدارات |
 | الإضافة داخل Civil 3D 2026 | **لم تُجرب بعد** |
 | التحميل التلقائي بعد التركيب بملف `install.ps1` | **لم يتم بعد**، وتم تحميل الإضافة في التجربة بالأمر `NETLOAD` |
@@ -286,7 +295,7 @@ claude plugin install autocad-civil3d-mcp@autocad-civil3d
 
 | | AutoCAD MCP Pro 1.9 | Civil 3D MCP 1.5 | Nodal 0.3.3 | هذه الأداة |
 |---|---|---|---|---|
-| عدد الأدوات | 260 | 255 | 185 | 716 |
+| عدد الأدوات | 260 | 255 | 185 | 717 |
 | العمل على DXF دون أوتوكاد | نعم | لا | لا | نعم |
 | أدوات Civil 3D | لا | نعم | جزئيًا | نعم |
 | أدوات AutoCAD Architecture | لا | لا | نعم | نعم |
@@ -315,22 +324,30 @@ claude plugin install autocad-civil3d-mcp@autocad-civil3d
 
 ## What it does
 
-The work was spread over three open source projects. They are merged here into one server and one plugin, with 716 tools:
+The work was spread over three open source projects. They are merged here into one server and one plugin, with 717 tools:
 
 | Group | Tools | Work |
 |---|---|---|
-| AutoCAD core tools | 260 | Drawing, editing, layers, dimensions, blocks, layouts and review. They also work on DXF files without AutoCAD |
+| AutoCAD core tools | 261 | Drawing, editing, layers, dimensions, blocks, layouts and review. They also work on DXF files without AutoCAD |
 | `civil_` tools | 18 | Civil 3D basics without the plugin: surfaces, cut and fill, alignments, profiles and survey points |
 | `c3d_` tools | 256 | Surfaces, alignments, profiles, pipe networks, grading, levels, setting out, land subdivision and quantities |
 | `acad_` and `aca_` tools | 182 | Solids, blocks, dialog handling, and AutoCAD Architecture walls, doors, windows and roofs |
 
 The assistant does not read every tool. It searches for the right one in Arabic or English, then uses it.
 
+### From the drawing to Blender
+
+`drawing_export_blender` takes the open plan and builds a 3D scene from it in Blender, in metres and on the same coordinates: the ground at its levels, buildings with their heights, roads, green areas, water and trees. Ask for example: "Take the plan into Blender on the design surface, with the villas 8 m high".
+
+- The levels come from a surface open in Civil 3D or from spot levels you give. Without them the ground is flat.
+- The result is a massing model with plain materials, and the drawing is not changed. The tool says what it guessed from the layer names, and what it left out and why.
+- A `.blend` file needs Blender on the computer. A `.json` file holds the scene data and needs no Blender.
+
 ## Requirements
 
 | Tools | Program needed |
 |---|---|
-| Core tools (260) | Any AutoCAD from 2013 to 2027 on Windows, Civil 3D included |
+| Core tools (261) | Any AutoCAD from 2013 to 2027 on Windows, Civil 3D included |
 | Core tools on DXF files | No CAD program |
 | `civil_` tools (18) | Any Civil 3D from 2013 to 2027 |
 | `c3d_`, `acad_` and `aca_` tools (438) | Civil 3D 2026 or 2027 |
@@ -351,15 +368,15 @@ Ask me before you download any file or run any installer, and do not close any o
 1. Check that uv and Git are installed. If one is missing: winget install astral-sh.uv or winget install Git.Git
 2. Find which AutoCAD and Civil 3D releases are on this computer and tell me.
 3. Connect the tool to the assistant. First run this and wait until it ends; it downloads the libraries once and checks the computer:
-     uvx --from "autocad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/autocad-civil3d-mcp@v0.0.4" autocad-mcp doctor
+     uvx --from "autocad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/autocad-civil3d-mcp@v0.0.5" autocad-mcp doctor
    Then:
    - In Claude Code, run:
      claude plugin marketplace add nasr95/autocad-civil3d-mcp
      claude plugin install autocad-civil3d-mcp@autocad-civil3d
    - In Codex, run:
-     codex mcp add autocad-civil3d --env DISCOVERY_MODE=search -- uvx --from "autocad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/autocad-civil3d-mcp@v0.0.4" autocad-mcp
+     codex mcp add autocad-civil3d --env DISCOVERY_MODE=search -- uvx --from "autocad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/autocad-civil3d-mcp@v0.0.5" autocad-mcp
    - In any other client, add the JSON block from the README to its MCP settings and keep the existing settings.
-4. Only if Civil 3D 2026 or 2027 is installed: download civil3d-plugin-0.0.4.zip from the project's Releases page,
+4. Only if Civil 3D 2026 or 2027 is installed: download civil3d-plugin-0.0.5.zip from the project's Releases page,
    compare its SHA256 with the one written there, unzip it, ask me to close Civil 3D, then run install.ps1.
    With an older release skip this step: the core tools and the civil_ tools work from release 2013.
 5. Ask me to restart the assistant and open a test drawing, then show a summary of the drawing to confirm it works.
@@ -369,7 +386,7 @@ Ask me before you download any file or run any installer, and do not close any o
 
 **1. The plugin inside Civil 3D**
 
-Download `civil3d-plugin-0.0.4.zip` from the [releases page](https://github.com/nasr95/autocad-civil3d-mcp/releases) and unzip it. Close Civil 3D, then run this in the unzipped folder:
+Download `civil3d-plugin-0.0.5.zip` from the [releases page](https://github.com/nasr95/autocad-civil3d-mcp/releases) and unzip it. Close Civil 3D, then run this in the unzipped folder:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\install.ps1
@@ -382,7 +399,7 @@ Open Civil 3D and type `MCPSTATUS` to check that the plugin is running. An earli
 Run this once before you connect the assistant. It downloads the libraries (more than 50 MB), checks the computer, and can take several minutes on a slow connection. Without it, the assistant may give up on the first start before the download ends:
 
 ```powershell
-uvx --from "autocad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/autocad-civil3d-mcp@v0.0.4" autocad-mcp doctor
+uvx --from "autocad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/autocad-civil3d-mcp@v0.0.5" autocad-mcp doctor
 ```
 
 Then, in Claude Code, run the two `claude plugin` commands shown in the Arabic section above. In Claude Desktop, or any other MCP client, add the JSON block shown above to its settings file.
@@ -459,12 +476,13 @@ The numbers in the skills are guidance. The project's code and the authority's r
 
 | Item | Result |
 |---|---|
-| Automated server tests | 8066 of 8067 passed with the library versions in `uv.lock`. The other one is a search phrase known to be missing |
+| Automated server tests | 8114 of 8115 passed with the library versions in `uv.lock`. The other one is a search phrase known to be missing |
 | Plugin build for 2026 and 2027 | Done |
 | Plugin code tests | All 62 passed |
 | Running inside Civil 3D 2027 | 47 tools worked on an empty drawing: surface, alignment, profile, land subdivision, solid, space, slab and undo |
 | `civil_` tools inside Civil 3D 2027 | All 18 worked, and cut and fill matched the hand calculation. The parcel list was tried on a drawing without parcels |
 | `civil_` tools inside Civil 3D 2026 | All 18 worked, inside `cad_batch` batches. When a step failed, the drawing went back to what it was. The parcel list was tried on a drawing without parcels |
+| The plan to Blender, from Civil 3D 2026 | Worked with the levels of an open surface, and the building levels matched the computed ones. Also tried on the whole neighbourhood plan (126 buildings) with a flat ground |
 | `civil_` tools inside Civil 3D 2013 to 2025 | **Not tried yet**. They use the COM interface Autodesk ships with those releases |
 | The plugin inside Civil 3D 2026 | **Not tried yet** |
 | Automatic loading after `install.ps1` | **Not done yet**. The plugin was loaded with `NETLOAD` in the test |
