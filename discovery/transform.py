@@ -614,7 +614,7 @@ class CadSearchTransform(BM25SearchTransform):
 # when another one fits, what comes back, how it fails. Each claim is held by
 # tests/test_discovery_transform.py on a real call.
 _SEARCH_TEXT = (
-    "Search this server's full tool catalog for a job. Start here when no tool in your list "
+    "Search this server's tool catalog for a job. Start here when no tool in your list "
     "does it: the catalog covers files, drawing and editing, layers, blocks, dimensions, "
     "layouts, PDF and DXF export and drawing checks{civil}. Query by action and object "
     "('split a block into plots'); risk='read' leaves out every tool that edits. Returns one line "
@@ -622,7 +622,7 @@ _SEARCH_TEXT = (
     "nothing matched. Next, describe_tool gives a match's optional parameters and call_tool runs it."
 )
 _SEARCH_CIVIL = ", and Civil 3D surfaces, alignments, profiles, grading and land subdivision"
-_SEARCH_BLENDER = ", and the open Blender scene"
+_SEARCH_BLENDER = ", Blender"
 _CALL_TEXT = (
     "Run one catalog tool by name and return its result. Use it for a tool found with "
     "search_tools; call a tool already in your list directly, and use cad_batch for several "

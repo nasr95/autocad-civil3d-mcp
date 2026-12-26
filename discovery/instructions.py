@@ -37,7 +37,7 @@ _PLUGIN = (
     "read c3d_guide before the first; in cad_batch their edits need on_error='stop'."
 )
 #: Kept while the Blender tools are listed.
-_BLENDER = "blender_* tools work in the open Blender; blender_plan_import takes the plan there."
+_BLENDER = "blender_* tools work in the open Blender."
 _BATCH = "Batch first; never one call per entity:"
 _SAFETY = (
     "Edit safely: a dry run returns a preview; pass its revision as expected_revision.",
